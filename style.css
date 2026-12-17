@@ -1459,7 +1459,3 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
   transition: opacity 0.5s ease;
 }
 
-/* Move heart away from top edge */
-#orbital-heart {
-  top: 35px;
-}
