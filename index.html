@@ -8,6 +8,7 @@
   <title>ORBITAL — Music beyond the stars</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <!-- Animated space background -->
@@ -139,6 +140,17 @@
   <!-- Audio element -->
   <audio id="audio-player"></audio>
 
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("ORBITAL offline cache enabled"))
+        .catch((error) => console.error("Cache setup failed:", error));
+    });
+  }
+</script>
+</body>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
