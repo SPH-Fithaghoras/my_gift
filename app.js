@@ -130,34 +130,7 @@
 
   /* MUSIC LIBRARY + TIMED LYRICS */
 
-  const tracks = [
-    {
-      id: "goor-hoomaan",
-      title: "Goor",
-      artist: "Hoomaan",
-      subtitle: "Hoomaan · Single",
-      src: "media/goor-hoomaan.mp3",
-      coverUrl: "media/goor-hoomaan.jpg",
-      lyrics: [
-        [8, "دنیام یه قبرستونه که دفن شده توش امیدام"],
-        [14, "چشمای جغد شب کور شد از وقتی که دور شدیم ما"],
-        [20, "این خونه رو بی تو من سرد و بی روح نمی خوام"],
-        [26, "بیا آخرین بوسه ی آخرین روز دیدار"],
-        [34, "بیا که تنها رفیق من همین تنهاییه"],
-        [40, "بیا که معلوم نی نفس می کشم فردا دیگه"],
-        [46, "بیا که شهرمون شهر جنگ و رگباره"],
-        [52, "بیا که عمری نمونده واسه این سیاره"],
-        [60, "چه راحت آرزوهامونو سپردیم به باد"],
-        [66, "چه راحت پر شد از ناامیدی امید ما"],
-        [72, "چیشد که ما تو راه رویامون اسیر شدیم"],
-        [78, "چقدر زود شکستیم چه زود پیر شدیم"],
-        [86, "دنیام یه قبرستونه که دفن شده توش امیدام"],
-        [92, "چشمای جغد شب کور شد از وقتی که دور شدیم ما"],
-        [98, "این خونه رو بی تو من سرد و بی روح نمی خوام"],
-        [104, "بیا آخرین بوسه ی آخرین روز دیدار"]
-      ]
-    }
-  ];
+  let tracks = [];
 
   let currentIndex = -1;
 
@@ -295,6 +268,28 @@
     event.target.value = "";
   });
 
-  renderTracks();
+  async function loadLibrary() {
+    const container = $("tracks");
+    container.innerHTML = '<p class="lyrics-placeholder">Loading music library…</p>';
+    try {
+      const response = await fetch("tracks.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("Library request failed");
+      const library = await response.json();
+      if (!Array.isArray(library)) throw new Error("Invalid library format");
+      tracks = library.filter(track =>
+        track && typeof track.title === "string" &&
+        typeof track.artist === "string" &&
+        typeof track.src === "string" &&
+        typeof track.coverUrl === "string" &&
+        Array.isArray(track.lyrics)
+      );
+      renderTracks();
+    } catch (error) {
+      container.innerHTML = '<p class="lyrics-placeholder">Could not load music library. Check tracks.json and try again.</p>';
+      console.error("ORBITAL library error:", error);
+    }
+  }
+
+  loadLibrary();
 
 })();
