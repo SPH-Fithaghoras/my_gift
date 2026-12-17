@@ -240,12 +240,6 @@
     audio.play().catch(() => {
       $("current-subtitle").textContent = `${track.artist} · Tap play to start`;
     });
-    recent = [
-      { id: track.id, title: track.title, artist: track.artist },
-      ...recent.filter((item) => item.id !== track.id)
-    ].slice(0, 10);
-    renderTracks();
-    renderLyrics();
   }
 
   $("play-btn").addEventListener("click", () => {
