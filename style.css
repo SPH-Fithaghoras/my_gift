@@ -1181,3 +1181,53 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
   .upload-copy { min-width:100%; }
   .upload-zone .primary-btn { width:100%; }
 }
+
+/* =================================
+   ORBITAL HEART
+================================= */
+
+#orbital-heart {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 38px;
+  height: 38px;
+  z-index: 9999;
+
+  --heart-progress: 0%;
+
+  filter: drop-shadow(0 0 5px rgba(255, 60, 110, 0.25));
+  transition: filter 0.4s ease;
+}
+
+#orbital-heart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heart-outline path {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: #ff4778;
+  stroke-width: 5;
+}
+
+.heart-fill {
+  clip-path: inset(
+    calc(100% - var(--heart-progress)) 0 0 0
+  );
+
+  transition: clip-path 0.8s ease;
+}
+
+.heart-fill path {
+  fill: #ff4778;
+  stroke: #ff4778;
+  stroke-width: 3;
+}
+
+#orbital-heart:hover {
+  filter: drop-shadow(0 0 10px rgba(255, 60, 110, 0.65));
+}
