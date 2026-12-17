@@ -44,10 +44,52 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   // Do not cache Supabase or audio
-  if (
-    url.hostname.includes("supabase.co") ||
-    request.destination === "audio"
-  ) {
+    if (url.hostname.includes("supabase.co")) {
+        // Audio caching is handled separately below
+        if (!url.pathname.includes("/storage/v1/object/public/audio/")) {
+            return;
+        }
+    }
+
+
+
+  // SMART AUDIO CACHE
+  const isAudio =
+    url.hostname.includes("supabase.co") &&
+    url.pathname.includes("/storage/v1/object/public/audio/");
+
+  if (isAudio) {
+    // Don't interfere with partial audio requests or seeking
+    if (request.headers.has("Range")) {
+      return;
+    }
+
+    event.respondWith(
+      caches.open("orbital-audio-v1").then(async (cache) => {
+        const cached = await cache.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        const response = await fetch(request);
+
+        // Cache only successful, reasonably small audio files
+        const size = Number(response.headers.get("content-length") || 0);
+
+        if (
+          response.ok &&
+          response.status === 200 &&
+          size > 0 &&
+          size <= 25 * 1024 * 1024
+        ) {
+          await cache.put(request, response.clone());
+        }
+
+        return response;
+      })
+    );
+
     return;
   }
 
