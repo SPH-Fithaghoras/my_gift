@@ -193,6 +193,20 @@
       const p = document.createElement("p");
       p.className = `lyric-line${i === active ? " current" : ""}`;
       p.textContent = track.lyrics[i][1];
+      p.tabIndex = 0;
+      p.setAttribute("role", "button");
+      p.setAttribute("aria-label", `Jump to ${formatTime(track.lyrics[i][0])}`);
+      const seekToLine = () => {
+        audio.currentTime = track.lyrics[i][0];
+        syncLyrics();
+      };
+      p.addEventListener("click", seekToLine);
+      p.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          seekToLine();
+        }
+      });
       container.appendChild(p);
     });
   }
@@ -283,19 +297,33 @@
 
   function parseLyrics(value) {
     if (!value) return [];
-    if (Array.isArray(value)) return value;
+    if (Array.isArray(value)) {
+      return value.filter(line => Array.isArray(line) && line.length >= 2)
+        .map(line => [Number(line[0]) || 0, String(line[1])])
+        .sort((a, b) => a[0] - b[0]);
+    }
     const text = String(value).trim();
     if (!text) return [];
     try {
       const parsed = JSON.parse(text);
-      if (Array.isArray(parsed)) {
-        return parsed
-          .filter(line => Array.isArray(line) && line.length >= 2)
-          .map(line => [Number(line[0]) || 0, String(line[1])]);
+      if (Array.isArray(parsed)) return parseLyrics(parsed);
+    } catch (_) { /* Continue with LRC/plain text. */ }
+
+    const timedLines = [];
+    const lrcPattern = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const matches = [...line.matchAll(lrcPattern)];
+      if (!matches.length) continue;
+      const lyricText = line.replace(lrcPattern, "").trim();
+      if (!lyricText) continue;
+      for (const match of matches) {
+        const fraction = match[3] ? Number(`0.${match[3]}`) : 0;
+        timedLines.push([Number(match[1]) * 60 + Number(match[2]) + fraction, lyricText]);
       }
-    } catch (_) {
-      // Plain text lyrics are also accepted below.
     }
+    if (timedLines.length) return timedLines.sort((a, b) => a[0] - b[0]);
     return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
       .map((line, index) => [index * 4, line]);
   }
