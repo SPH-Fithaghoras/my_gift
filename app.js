@@ -10,25 +10,91 @@
 
   const audio = $("audio-player");
 
-  /* LOGIN */
 
-  const PASSCODE = "1";
+/* LOGIN + AUTOMATIC USER REGISTRATION */
 
-  $("gate-form").addEventListener("submit", (event) => {
-    event.preventDefault();
+const PASSCODE = "1";
 
-    if ($("passcode").value === PASSCODE) {
-      $("gate").classList.add("hidden");
-      $("app").classList.remove("hidden");
+const SUPABASE_URL = "https://ywsliucnoopdogbspxzq.supabase.co";
 
-      $("gate-message").textContent = "Access granted.";
+// Put your Supabase publishable / anon key here
+const SUPABASE_PUBLIC_KEY = "sb_publishable_3TuiyX9RBKvszENg2IxzAA_zxlR_9Fd";
 
-      localStorage.setItem("orbital-unlocked", "true");
-    } else {
-      $("gate-message").textContent = "Incorrect passcode.";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLIC_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
     }
-  });
+  }
+);
 
+async function unlockStation() {
+  $("gate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("gate-message").textContent = "Access granted.";
+}
+
+async function initializeUser() {
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (sessionData.session) {
+      await unlockStation();
+      return;
+    }
+
+    // No existing session: show the passcode gate
+    $("gate").classList.remove("hidden");
+    $("app").classList.add("hidden");
+
+  } catch (error) {
+    console.error("ORBITAL session error:", error);
+    $("gate-message").textContent = "Could not restore your session.";
+  }
+}
+
+$("gate-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if ($("passcode").value !== PASSCODE) {
+    $("gate-message").textContent = "Incorrect passcode.";
+    return;
+  }
+
+  $("gate-message").textContent = "Creating your station identity...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Anonymous account was not created.");
+    }
+
+    localStorage.removeItem("orbital-unlocked");
+
+    await unlockStation();
+
+    console.log("ORBITAL user ID:", data.user.id);
+
+  } catch (error) {
+    console.error("ORBITAL registration error:", error);
+
+    $("gate-message").textContent =
+      "Could not create your account. Please try again.";
+  }
+});
+
+initializeUser();
 
   /* Lightweight player defaults — no settings bar or modal */
   const settings = {
@@ -285,8 +351,6 @@
   /* SUPABASE MUSIC LIBRARY */
   // Paste your Supabase Project URL and publishable/anon key here.
   // Never use a secret or service_role key in this public website.
-  const SUPABASE_URL = "https://ywsliucnoopdogbspxzq.supabase.co";
-  const SUPABASE_PUBLIC_KEY = "sb_publishable_3TuiyX9RBKvszENg2IxzAA_zxlR_9Fd";
 
   function storagePublicUrl(bucket, path) {
     if (!path) return "";
