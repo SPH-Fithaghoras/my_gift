@@ -122,7 +122,7 @@
       }
     }
 
-    
+    requestAnimationFrame(animate);
   }
 
   resizeCanvas();
