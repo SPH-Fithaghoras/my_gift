@@ -88,7 +88,7 @@
 
     audio.volume = settings.volume;
 
-    //resizeCanvas();
+   
   }
 
   function readSettings() {
