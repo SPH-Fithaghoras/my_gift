@@ -56,6 +56,44 @@
       </div>
     </header>
 
+    <!-- Top music player -->
+    <footer class="player glass top-player" id="top-player">
+
+      <div class="now-playing">
+        <div id="current-cover" class="cover cover-a">✦</div>
+
+        <div class="playing-info">
+          <b id="current-title">Select a signal</b>
+          <small id="current-subtitle">Waiting for transmission</small>
+        </div>
+
+        <button id="favorite-btn" class="icon-btn">♡</button>
+      </div>
+
+      <div class="player-controls">
+        <div class="control-buttons">
+          <button id="prev-btn">|◀</button>
+          <button id="play-btn" class="play-main">▶</button>
+          <button id="next-btn">▶|</button>
+        </div>
+
+        <div class="progress-row">
+          <span id="elapsed">00:00</span>
+          <input id="progress" type="range"
+            min="0" max="100" value="0">
+          <span id="duration">00:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <span class="sound-wave">▂ ▄ ▆ ▄ ▂</span>
+        <span>SPACE AUDIO</span>
+        <input id="volume" type="range"
+          min="0" max="1" step="0.01" value="0.7">
+      </div>
+
+    </footer>
+
     <div class="layout">
 
       <aside class="sidebar glass">
@@ -125,7 +163,20 @@
           <span class="tiny-label">YOUR COLLECTION</span>
         </div>
 
-        <div class="tracks" id="tracks"></div>
+        <div class="tracks" id="tracks" aria-label="Music signals"></div>
+
+        <section class="lyrics-panel glass" id="lyrics-panel">
+          <div class="lyrics-heading">
+            <div>
+              <p class="section-label">LIVE LYRICS</p>
+              <h3 id="lyrics-title">Words between the stars</h3>
+            </div>
+            <span class="lyrics-live"><i></i> SYNCED</span>
+          </div>
+          <div class="lyrics-lines" id="lyrics-lines">
+            <p class="lyrics-placeholder">Choose a signal to reveal its lyrics.</p>
+          </div>
+        </section>
 
         <div class="section-heading" id="library">
           <div>
@@ -177,43 +228,7 @@
       </section>
     </div>
 
-    <!-- Music player -->
-    <footer class="player glass">
 
-      <div class="now-playing">
-        <div id="current-cover" class="cover cover-a">✦</div>
-
-        <div class="playing-info">
-          <b id="current-title">Select a signal</b>
-          <small id="current-subtitle">Waiting for transmission</small>
-        </div>
-
-        <button id="favorite-btn" class="icon-btn">♡</button>
-      </div>
-
-      <div class="player-controls">
-        <div class="control-buttons">
-          <button id="prev-btn">|◀</button>
-          <button id="play-btn" class="play-main">▶</button>
-          <button id="next-btn">▶|</button>
-        </div>
-
-        <div class="progress-row">
-          <span id="elapsed">00:00</span>
-          <input id="progress" type="range"
-            min="0" max="100" value="0">
-          <span id="duration">00:00</span>
-        </div>
-      </div>
-
-      <div class="player-right">
-        <span class="sound-wave">▂ ▄ ▆ ▄ ▂</span>
-        <span>SPACE AUDIO</span>
-        <input id="volume" type="range"
-          min="0" max="1" step="0.01" value="0.7">
-      </div>
-
-    </footer>
   </main>
 
   <!-- Settings -->

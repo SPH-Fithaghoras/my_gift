@@ -230,269 +230,214 @@
   resizeCanvas();
   requestAnimationFrame(animate);
 
-  /* MUSIC LIBRARY */
+  /* MUSIC LIBRARY + TIMED LYRICS */
 
-  let tracks = [
+  const tracks = [
     {
-      title: "Starlight drift",
-      subtitle: "Ambient / Deep space",
-      cover: "cover-a",
-      icon: "✦",
-      src: ""
-    },
-    {
-      title: "After the blue",
-      subtitle: "Electronic / Night",
-      cover: "cover-b",
-      icon: "☾",
-      src: ""
-    },
-    {
-      title: "Orbiting silence",
-      subtitle: "Chill / Instrumental",
-      cover: "cover-c",
-      icon: "✧",
-      src: ""
-    },
-    {
-      title: "Solar echoes",
-      subtitle: "Dreamwave / Cosmic",
-      cover: "cover-d",
-      icon: "⌁",
-      src: ""
+      id: "goor-hoomaan",
+      title: "Goor",
+      artist: "Hoomaan",
+      subtitle: "Hoomaan · Single",
+      src: "media/goor-hoomaan.mp3",
+      coverUrl: "media/goor-hoomaan.jpg",
+      lyrics: [
+        [8, "دنیام یه قبرستونه که دفن شده توش امیدام"],
+        [14, "چشمای جغد شب کور شد از وقتی که دور شدیم ما"],
+        [20, "این خونه رو بی تو من سرد و بی روح نمی خوام"],
+        [26, "بیا آخرین بوسه ی آخرین روز دیدار"],
+        [34, "بیا که تنها رفیق من همین تنهاییه"],
+        [40, "بیا که معلوم نی نفس می کشم فردا دیگه"],
+        [46, "بیا که شهرمون شهر جنگ و رگباره"],
+        [52, "بیا که عمری نمونده واسه این سیاره"],
+        [60, "چه راحت آرزوهامونو سپردیم به باد"],
+        [66, "چه راحت پر شد از ناامیدی امید ما"],
+        [72, "چیشد که ما تو راه رویامون اسیر شدیم"],
+        [78, "چقدر زود شکستیم چه زود پیر شدیم"],
+        [86, "دنیام یه قبرستونه که دفن شده توش امیدام"],
+        [92, "چشمای جغد شب کور شد از وقتی که دور شدیم ما"],
+        [98, "این خونه رو بی تو من سرد و بی روح نمی خوام"],
+        [104, "بیا آخرین بوسه ی آخرین روز دیدار"]
+      ]
     }
   ];
 
   let currentIndex = -1;
-  let favorites = JSON.parse(
-    localStorage.getItem("orbital-favorites") || "[]"
-  );
-
-  let recent = JSON.parse(
-    localStorage.getItem("orbital-recent") || "[]"
-  );
+  let favorites = JSON.parse(localStorage.getItem("orbital-favorites") || "[]");
+  let recent = JSON.parse(localStorage.getItem("orbital-recent") || "[]");
 
   function saveLibrary() {
-    localStorage.setItem(
-      "orbital-favorites",
-      JSON.stringify(favorites)
-    );
+    localStorage.setItem("orbital-favorites", JSON.stringify(favorites));
+    localStorage.setItem("orbital-recent", JSON.stringify(recent));
+  }
 
-    localStorage.setItem(
-      "orbital-recent",
-      JSON.stringify(recent)
-    );
+  function makeOrb(track, index, active = false) {
+    const button = document.createElement("button");
+    button.className = `track orb-track${active ? " active" : ""}`;
+    button.type = "button";
+    button.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
+
+    const cover = document.createElement("span");
+    cover.className = "orb-cover";
+    const img = document.createElement("img");
+    img.src = track.coverUrl;
+    img.alt = `${track.title} cover`;
+    cover.appendChild(img);
+
+    const info = document.createElement("span");
+    info.className = "track-info";
+    const title = document.createElement("b");
+    title.textContent = track.title;
+    const artist = document.createElement("small");
+    artist.textContent = track.artist;
+    info.append(title, artist);
+    button.append(cover, info);
+    button.addEventListener("click", () => playTrack(index));
+    return button;
   }
 
   function renderTracks() {
-    $("tracks").innerHTML = "";
-
+    const container = $("tracks");
+    container.innerHTML = "";
     tracks.forEach((track, index) => {
-      const button = document.createElement("button");
-
-      button.className = "track";
-      button.innerHTML = `
-        <span class="cover ${track.cover}">${track.icon}</span>
-        <span class="track-info">
-          <b></b>
-          <small></small>
-        </span>
-        <span class="play-symbol">▶</span>
-      `;
-
-      button.querySelector("b").textContent = track.title;
-      button.querySelector("small").textContent = track.subtitle;
-
-      button.addEventListener("click", () => playTrack(index));
-
-      $("tracks").appendChild(button);
+      container.appendChild(makeOrb(track, index, index === currentIndex));
     });
-
     renderList("favorite-list", favorites);
     renderList("recent-list", recent);
   }
 
   function renderList(containerId, list) {
     const container = $(containerId);
+    if (!container) return;
     container.innerHTML = "";
-
     if (!list.length) {
-      container.innerHTML =
-        '<p class="muted">No signals here yet.</p>';
+      container.innerHTML = '<p class="muted">No signals here yet.</p>';
       return;
     }
+    list.forEach((savedTrack) => {
+      const index = tracks.findIndex((track) => track.id === savedTrack.id);
+      if (index < 0) return;
+      container.appendChild(makeOrb(tracks[index], index, index === currentIndex));
+    });
+  }
 
-    list.forEach((track) => {
-      const button = document.createElement("button");
-      button.className = "track";
+  function renderLyrics() {
+    syncLyrics();
+  }
 
-      const cover = document.createElement("span");
-      cover.className = `cover ${track.cover}`;
-      cover.textContent = track.icon;
-
-      const info = document.createElement("span");
-      info.className = "track-info";
-
-      const title = document.createElement("b");
-      title.textContent = track.title;
-
-      const subtitle = document.createElement("small");
-      subtitle.textContent = track.subtitle;
-
-      info.append(title, subtitle);
-      button.append(cover, info);
-
-      button.addEventListener("click", () => {
-        const index = tracks.findIndex(
-          (item) => item.title === track.title
-        );
-
-        if (index >= 0) playTrack(index);
-      });
-
-      container.appendChild(button);
+  function syncLyrics() {
+    const track = tracks[currentIndex];
+    if (!track) return;
+    let active = -1;
+    for (let i = 0; i < track.lyrics.length; i++) {
+      if (audio.currentTime >= track.lyrics[i][0]) active = i;
+      else break;
+    }
+    const container = $("lyrics-lines");
+    container.innerHTML = "";
+    if (active < 0) {
+      const waiting = document.createElement("p");
+      waiting.className = "lyrics-placeholder";
+      waiting.textContent = "Lyrics will appear with the music…";
+      container.appendChild(waiting);
+      return;
+    }
+    [active - 1, active, active + 1].forEach((i) => {
+      if (i < 0 || i >= track.lyrics.length) return;
+      const p = document.createElement("p");
+      p.className = `lyric-line${i === active ? " current" : ""}`;
+      p.textContent = track.lyrics[i][1];
+      container.appendChild(p);
     });
   }
 
   function playTrack(index) {
     if (index < 0 || index >= tracks.length) return;
-
     currentIndex = index;
-
     const track = tracks[index];
-
+    $("top-player").classList.add("is-visible");
     $("current-title").textContent = track.title;
-    $("current-subtitle").textContent = track.subtitle;
-
-    $("current-cover").className = `cover ${track.cover}`;
-    $("current-cover").textContent = track.icon;
-
-    if (track.src) {
-      audio.src = track.src;
-      audio.play().catch(() => {
-        $("current-subtitle").textContent =
-          "Press play to start transmission";
-      });
-    } else {
-      audio.pause();
-      $("current-subtitle").textContent =
-        "Import an audio file to play this signal";
-    }
-
+    $("current-subtitle").textContent = track.artist;
+    $("current-cover").className = "cover image-cover";
+    $("current-cover").innerHTML = `<img src="${track.coverUrl}" alt="${track.title} cover">`;
+    $("lyrics-title").textContent = `${track.title} — ${track.artist}`;
+    audio.src = track.src;
+    audio.load();
+    audio.play().catch(() => {
+      $("current-subtitle").textContent = `${track.artist} · Tap play to start`;
+    });
     recent = [
-      track,
-      ...recent.filter((item) => item.title !== track.title)
+      { id: track.id, title: track.title, artist: track.artist },
+      ...recent.filter((item) => item.id !== track.id)
     ].slice(0, 10);
-
     saveLibrary();
     renderTracks();
+    renderLyrics();
+    $("favorite-btn").textContent = favorites.some((item) => item.id === track.id) ? "♥" : "♡";
   }
 
   $("play-btn").addEventListener("click", () => {
-    if (currentIndex === -1) {
-      playTrack(0);
-      return;
-    }
-
-    if (!tracks[currentIndex].src) {
-      $("music-upload").click();
-      return;
-    }
-
-    if (audio.paused) {
-      audio.play();
-      $("play-btn").textContent = "Ⅱ";
-    } else {
-      audio.pause();
-      $("play-btn").textContent = "▶";
-    }
+    if (currentIndex < 0) return;
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
   });
+  $("next-btn").addEventListener("click", () => playTrack((currentIndex + 1) % tracks.length));
+  $("prev-btn").addEventListener("click", () => playTrack((currentIndex - 1 + tracks.length) % tracks.length));
 
-  $("next-btn").addEventListener("click", () => {
-    playTrack((currentIndex + 1) % tracks.length);
+  audio.addEventListener("play", () => { $("play-btn").textContent = "Ⅱ"; });
+  audio.addEventListener("pause", () => { $("play-btn").textContent = "▶"; });
+  audio.addEventListener("ended", () => {
+    if (tracks.length > 1) playTrack((currentIndex + 1) % tracks.length);
+    else { audio.currentTime = 0; $("progress").value = 0; $("elapsed").textContent = "00:00"; }
   });
-
-  $("prev-btn").addEventListener("click", () => {
-    playTrack(
-      (currentIndex - 1 + tracks.length) % tracks.length
-    );
-  });
-
-  audio.addEventListener("play", () => {
-    $("play-btn").textContent = "Ⅱ";
-  });
-
-  audio.addEventListener("pause", () => {
-    $("play-btn").textContent = "▶";
-  });
-
   audio.addEventListener("timeupdate", () => {
     if (!audio.duration) return;
-
-    $("progress").value =
-      (audio.currentTime / audio.duration) * 100;
-
+    $("progress").value = (audio.currentTime / audio.duration) * 100;
     $("elapsed").textContent = formatTime(audio.currentTime);
     $("duration").textContent = formatTime(audio.duration);
+    syncLyrics();
   });
-
+  audio.addEventListener("loadedmetadata", () => {
+    $("duration").textContent = formatTime(audio.duration);
+  });
   $("progress").addEventListener("input", () => {
-    if (!audio.duration) return;
-
-    audio.currentTime =
-      (Number($("progress").value) / 100) * audio.duration;
+    if (audio.duration) audio.currentTime = (Number($("progress").value) / 100) * audio.duration;
   });
-
   function formatTime(seconds) {
     const min = Math.floor(seconds / 60);
     const sec = Math.floor(seconds % 60);
-
     return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   }
-
   $("favorite-btn").addEventListener("click", () => {
-    if (currentIndex === -1) return;
-
+    if (currentIndex < 0) return;
     const track = tracks[currentIndex];
-
-    if (favorites.some((item) => item.title === track.title)) {
-      favorites = favorites.filter(
-        (item) => item.title !== track.title
-      );
+    if (favorites.some((item) => item.id === track.id)) {
+      favorites = favorites.filter((item) => item.id !== track.id);
     } else {
-      favorites.push(track);
+      favorites.push({ id: track.id, title: track.title, artist: track.artist });
     }
-
     saveLibrary();
+    $("favorite-btn").textContent = favorites.some((item) => item.id === track.id) ? "♥" : "♡";
     renderTracks();
   });
 
-  /* IMPORT AUDIO */
-
-  $("upload-btn").addEventListener("click", () => {
-    $("music-upload").click();
-  });
-
+  /* IMPORT AUDIO — local preview only; files are not uploaded to GitHub */
+  $("upload-btn").addEventListener("click", () => $("music-upload").click());
   $("music-upload").addEventListener("change", (event) => {
     const files = Array.from(event.target.files);
-
-    files.forEach((file) => {
-      const url = URL.createObjectURL(file);
-
-      tracks.push({
-        title: file.name.replace(/\.[^/.]+$/, ""),
-        subtitle: "Local transmission",
-        cover: "cover-c",
-        icon: "♫",
-        src: url
-      });
+    if (!files.length) return;
+    const file = files[0];
+    const url = URL.createObjectURL(file);
+    tracks.push({
+      id: `local-${Date.now()}`,
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      artist: "Local preview",
+      subtitle: "Local preview",
+      src: url,
+      coverUrl: "media/goor-hoomaan.jpg",
+      lyrics: []
     });
-
-    renderTracks();
-
-    if (files.length) {
-      playTrack(tracks.length - files.length);
-    }
+    playTrack(tracks.length - 1);
+    event.target.value = "";
   });
 
   /* AMBIENT SOUND */
