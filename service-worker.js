@@ -53,6 +53,7 @@ self.addEventListener("fetch", (event) => {
 
 
 
+  
   // SMART AUDIO CACHE
   const isAudio =
     url.hostname.includes("supabase.co") &&
@@ -65,7 +66,8 @@ self.addEventListener("fetch", (event) => {
     }
 
     event.respondWith(
-      caches.open("orbital-audio-v1").then(async (cache) => {
+      (async () => {
+        const cache = await caches.open("orbital-audio-v1");
         const cached = await cache.match(request);
 
         if (cached) {
@@ -73,6 +75,25 @@ self.addEventListener("fetch", (event) => {
         }
 
         const response = await fetch(request);
+
+        if (
+          response.ok &&
+          response.status === 200 &&
+          Number(response.headers.get("content-length") || 0) > 0 &&
+          Number(response.headers.get("content-length") || 0) <= 25 * 1024 * 1024
+        ) {
+          // Clone immediately before returning the original response
+          const copy = response.clone();
+
+          await cache.put(request, copy);
+        }
+
+        return response;
+      })()
+    );
+
+    return;
+  }
 
         // Cache only successful, reasonably small audio files
         const size = Number(response.headers.get("content-length") || 0);
