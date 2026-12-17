@@ -95,25 +95,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-        // Cache only successful, reasonably small audio files
-        const size = Number(response.headers.get("content-length") || 0);
-
-        if (
-          response.ok &&
-          response.status === 200 &&
-          size > 0 &&
-          size <= 25 * 1024 * 1024
-        ) {
-          await cache.put(request, response.clone());
-        }
-
-        return response;
-      })
-    );
-
-    return;
-  }
-
   // Only cache this website's own files
   if (
     url.origin !== self.location.origin ||
