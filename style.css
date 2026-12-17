@@ -1312,3 +1312,139 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
     filter: drop-shadow(0 0 6px rgba(255, 60, 120, 0.5));
   }
 }
+
+
+/* =================================
+   ORBITAL HEART — BLOOD DROPPER
+================================= */
+
+#orbital-heart {
+  overflow: visible;
+}
+
+/* Glass dropper */
+
+.orbital-dropper {
+  position: absolute;
+  width: 7px;
+  height: 15px;
+
+  top: -19px;
+  left: 50%;
+
+  transform: translateX(-50%) rotate(18deg);
+
+  border: 1px solid rgba(255, 180, 195, 0.8);
+  border-radius: 4px 4px 2px 2px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.25),
+    rgba(255,80,120,0.18),
+    rgba(255,255,255,0.35)
+  );
+
+  opacity: 0;
+  transition: opacity 0.4s ease;
+
+  z-index: 5;
+}
+
+/* Dropper tip */
+
+.orbital-dropper::after {
+  content: "";
+
+  position: absolute;
+  bottom: -7px;
+  left: 2px;
+
+  width: 2px;
+  height: 7px;
+
+  background: #ff4778;
+  border-radius: 0 0 2px 2px;
+}
+
+/* Red liquid inside glass */
+
+.dropper-liquid {
+  position: absolute;
+
+  bottom: 2px;
+  left: 1px;
+
+  width: 4px;
+  height: 6px;
+
+  border-radius: 2px;
+
+  background: #ff4778;
+  box-shadow: 0 0 5px #ff4778;
+}
+
+/* Falling drop */
+
+.orbital-drip {
+  position: absolute;
+
+  width: 5px;
+  height: 7px;
+
+  left: 50%;
+  top: -5px;
+
+  transform: translateX(-50%);
+
+  border-radius: 50% 50% 55% 55%;
+
+  background: linear-gradient(
+    180deg,
+    #ff8aa9,
+    #ff174f 70%,
+    #c90036
+  );
+
+  box-shadow:
+    0 0 5px rgba(255, 20, 80, 0.8),
+    0 0 10px rgba(255, 20, 80, 0.35);
+
+  opacity: 0;
+
+  z-index: 6;
+}
+
+/* Activate while music plays */
+
+#orbital-heart.music-playing .orbital-dropper {
+  opacity: 1;
+}
+
+#orbital-heart.music-playing .orbital-drip {
+  animation: orbital-blood-drop 1.1s ease-in infinite;
+}
+
+/* Falling animation */
+
+@keyframes orbital-blood-drop {
+  0% {
+    top: -5px;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 22px;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.8);
+  }
+}
