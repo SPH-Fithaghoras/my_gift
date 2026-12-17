@@ -29,118 +29,16 @@
     }
   });
 
-  $("lock-btn").addEventListener("click", () => {
-    $("app").classList.add("hidden");
-    $("gate").classList.remove("hidden");
-    $("passcode").value = "";
-  });
 
-  /* SETTINGS */
-
-  const defaultSettings = {
-    theme: "blue",
-    background: "space",
+  /* Lightweight player defaults — no settings bar or modal */
+  const settings = {
     stars: true,
-    glow: true,
     density: 180,
     speed: 1,
-    ambient: false,
-    remember: false,
-    reduceMotion: false,
-    volume: 0.7
+    reduceMotion: false
   };
+  audio.volume = 0.7;
 
-  let settings = { ...defaultSettings };
-
-  function loadSettings() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("orbital-settings"));
-      if (saved) settings = { ...defaultSettings, ...saved };
-    } catch {
-      settings = { ...defaultSettings };
-    }
-
-    applySettings();
-  }
-
-  function applySettings() {
-    document.body.dataset.theme = settings.theme;
-    document.body.dataset.background = settings.background;
-
-    $("stars-toggle").checked = settings.stars;
-    $("glow-toggle").checked = settings.glow;
-    $("star-density").value = settings.density;
-    $("animation-speed").value = settings.speed;
-    $("ambient-toggle").checked = settings.ambient;
-    $("remember-toggle").checked = settings.remember;
-    $("motion-toggle").checked = settings.reduceMotion;
-    $("theme-select").value = settings.theme;
-    $("background-select").value = settings.background;
-    $("volume").value = settings.volume;
-
-    document.body.classList.toggle(
-      "reduce-motion",
-      settings.reduceMotion
-    );
-
-    document.querySelectorAll(".nebula").forEach((el) => {
-      el.style.display = settings.glow ? "" : "none";
-    });
-
-    audio.volume = settings.volume;
-
-    //resizeCanvas();
-  }
-
-  function readSettings() {
-    settings.theme = $("theme-select").value;
-    settings.background = $("background-select").value;
-    settings.stars = $("stars-toggle").checked;
-    settings.glow = $("glow-toggle").checked;
-    settings.density = Number($("star-density").value);
-    settings.speed = Number($("animation-speed").value);
-    settings.ambient = $("ambient-toggle").checked;
-    settings.remember = $("remember-toggle").checked;
-    settings.reduceMotion = $("motion-toggle").checked;
-    settings.volume = Number($("volume").value);
-  }
-
-  $("settings-btn").addEventListener("click", () => {
-    $("settings-modal").classList.remove("hidden");
-  });
-
-  $("close-settings").addEventListener("click", () => {
-    $("settings-modal").classList.add("hidden");
-  });
-
-  $("save-settings").addEventListener("click", () => {
-    readSettings();
-    applySettings();
-
-    localStorage.setItem(
-      "orbital-settings",
-      JSON.stringify(settings)
-    );
-
-    $("settings-modal").classList.add("hidden");
-  });
-
-  $("reset-settings").addEventListener("click", () => {
-    settings = { ...defaultSettings };
-    applySettings();
-
-    localStorage.setItem(
-      "orbital-settings",
-      JSON.stringify(settings)
-    );
-  });
-
-  $("volume").addEventListener("input", () => {
-    audio.volume = Number($("volume").value);
-    settings.volume = audio.volume;
-  });
-
-  loadSettings();
 
   /* STARFIELD */
 
@@ -262,13 +160,6 @@
   ];
 
   let currentIndex = -1;
-  let favorites = JSON.parse(localStorage.getItem("orbital-favorites") || "[]");
-  let recent = JSON.parse(localStorage.getItem("orbital-recent") || "[]");
-
-  function saveLibrary() {
-    localStorage.setItem("orbital-favorites", JSON.stringify(favorites));
-    localStorage.setItem("orbital-recent", JSON.stringify(recent));
-  }
 
   function makeOrb(track, index, active = false) {
     const button = document.createElement("button");
@@ -300,23 +191,6 @@
     container.innerHTML = "";
     tracks.forEach((track, index) => {
       container.appendChild(makeOrb(track, index, index === currentIndex));
-    });
-    renderList("favorite-list", favorites);
-    renderList("recent-list", recent);
-  }
-
-  function renderList(containerId, list) {
-    const container = $(containerId);
-    if (!container) return;
-    container.innerHTML = "";
-    if (!list.length) {
-      container.innerHTML = '<p class="muted">No signals here yet.</p>';
-      return;
-    }
-    list.forEach((savedTrack) => {
-      const index = tracks.findIndex((track) => track.id === savedTrack.id);
-      if (index < 0) return;
-      container.appendChild(makeOrb(tracks[index], index, index === currentIndex));
     });
   }
 
@@ -360,6 +234,7 @@
     $("current-cover").className = "cover image-cover";
     $("current-cover").innerHTML = `<img src="${track.coverUrl}" alt="${track.title} cover">`;
     $("lyrics-title").textContent = `${track.title} — ${track.artist}`;
+    audio.preload = "none";
     audio.src = track.src;
     audio.load();
     audio.play().catch(() => {
@@ -369,10 +244,8 @@
       { id: track.id, title: track.title, artist: track.artist },
       ...recent.filter((item) => item.id !== track.id)
     ].slice(0, 10);
-    saveLibrary();
     renderTracks();
     renderLyrics();
-    $("favorite-btn").textContent = favorites.some((item) => item.id === track.id) ? "♥" : "♡";
   }
 
   $("play-btn").addEventListener("click", () => {
@@ -407,18 +280,6 @@
     const sec = Math.floor(seconds % 60);
     return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
   }
-  $("favorite-btn").addEventListener("click", () => {
-    if (currentIndex < 0) return;
-    const track = tracks[currentIndex];
-    if (favorites.some((item) => item.id === track.id)) {
-      favorites = favorites.filter((item) => item.id !== track.id);
-    } else {
-      favorites.push({ id: track.id, title: track.title, artist: track.artist });
-    }
-    saveLibrary();
-    $("favorite-btn").textContent = favorites.some((item) => item.id === track.id) ? "♥" : "♡";
-    renderTracks();
-  });
 
   /* IMPORT AUDIO — local preview only; files are not uploaded to GitHub */
   $("upload-btn").addEventListener("click", () => $("music-upload").click());
@@ -438,28 +299,6 @@
     });
     playTrack(tracks.length - 1);
     event.target.value = "";
-  });
-
-  /* AMBIENT SOUND */
-
-  let ambientAudio = null;
-
-  $("ambient-toggle").addEventListener("change", (event) => {
-    if (event.target.checked) {
-      ambientAudio = new Audio();
-      ambientAudio.loop = true;
-
-      // Add your own ambient audio file URL here.
-      // ambientAudio.src = "media/ambient.mp3";
-
-      if (ambientAudio.src) {
-        ambientAudio.volume = audio.volume * 0.2;
-        ambientAudio.play().catch(() => {});
-      }
-    } else if (ambientAudio) {
-      ambientAudio.pause();
-      ambientAudio = null;
-    }
   });
 
   renderTracks();

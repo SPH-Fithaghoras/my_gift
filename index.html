@@ -38,25 +38,7 @@
 
   <!-- Main website -->
   <main id="app" class="app hidden">
-
-    <header class="topbar glass">
-      <a class="brand" href="#home">
-        <span class="brand-icon">◉</span>
-        ORBITAL
-        <small>PERSONAL SOUND SYSTEM</small>
-      </a>
-
-      <div class="status">
-        <i></i> STATION ONLINE
-      </div>
-
-      <div class="top-actions">
-        <button id="settings-btn" class="icon-btn" title="Settings">⚙</button>
-        <button id="lock-btn" class="quiet-button">Lock station ↗</button>
-      </div>
-    </header>
-
-    <!-- Top music player -->
+<!-- Top music player -->
     <footer class="player glass top-player" id="top-player">
 
       <div class="now-playing">
@@ -67,7 +49,6 @@
           <small id="current-subtitle">Waiting for transmission</small>
         </div>
 
-        <button id="favorite-btn" class="icon-btn">♡</button>
       </div>
 
       <div class="player-controls">
@@ -95,40 +76,6 @@
     </footer>
 
     <div class="layout">
-
-      <aside class="sidebar glass">
-        <p class="section-label">NAVIGATION</p>
-
-        <a class="nav-item active" href="#home">⌂ <span>Overview</span></a>
-        <a class="nav-item" href="#library">▤ <span>My library</span></a>
-        <a class="nav-item" href="#favorites">♡ <span>Favorites</span></a>
-        <a class="nav-item" href="#recent">◷ <span>Recently played</span></a>
-
-        <div class="side-divider"></div>
-
-        <p class="section-label">YOUR SPACE</p>
-
-        <div class="mini-playlist">
-          <span class="planet p1"></span>
-          <span>Night drive<small>Deep frequencies</small></span>
-        </div>
-
-        <div class="mini-playlist">
-          <span class="planet p2"></span>
-          <span>Deep orbit<small>Ambient collection</small></span>
-        </div>
-
-        <div class="mini-playlist">
-          <span class="planet p3"></span>
-          <span>Stardust<small>Soft frequencies</small></span>
-        </div>
-
-        <div class="sidebar-note">
-          Made for wandering<br>
-          <span>through sound.</span>
-        </div>
-      </aside>
-
       <section class="content" id="home">
 
         <div class="hero glass">
@@ -138,13 +85,6 @@
             <p class="muted">
               A quiet corner of the universe, curated by you.
             </p>
-
-            <button id="upload-btn" class="primary-btn">
-              + Import music
-            </button>
-
-            <input id="music-upload" type="file"
-              accept="audio/*" multiple hidden>
           </div>
 
           <div class="hero-orb">
@@ -178,142 +118,24 @@
           </div>
         </section>
 
-        <div class="section-heading" id="library">
-          <div>
-            <p class="section-label">EXPLORE</p>
-            <h3>Rooms in the station</h3>
+
+
+
+        <section class="upload-zone glass" id="add-music">
+          <div class="upload-symbol">＋</div>
+          <div class="upload-copy">
+            <p class="section-label">EXPAND YOUR UNIVERSE</p>
+            <h3>Add a new signal</h3>
+            <p class="muted">Choose an audio file for a local preview. It won't be saved online yet.</p>
           </div>
-        </div>
-
-        <div class="feature-cards">
-          <article class="feature-card glass">
-            <div class="feature-art art-1">✧</div>
-            <div>
-              <b>Moving images</b>
-              <small>Visuals from distant worlds</small>
-            </div>
-            <span>↗</span>
-          </article>
-
-          <article class="feature-card glass">
-            <div class="feature-art art-2">◌</div>
-            <div>
-              <b>Stellar gallery</b>
-              <small>Pictures worth getting lost in</small>
-            </div>
-            <span>↗</span>
-          </article>
-        </div>
-
-        <section id="favorites" class="extra-section">
-          <div class="section-heading">
-            <div>
-              <p class="section-label">YOUR COLLECTION</p>
-              <h3>Favorite signals</h3>
-            </div>
-          </div>
-          <div id="favorite-list" class="tracks"></div>
+          <button id="upload-btn" class="primary-btn">＋ Choose audio</button>
+          <input id="music-upload" type="file" accept="audio/*" multiple hidden>
         </section>
-
-        <section id="recent" class="extra-section">
-          <div class="section-heading">
-            <div>
-              <p class="section-label">MEMORY LOG</p>
-              <h3>Recently played</h3>
-            </div>
-          </div>
-          <div id="recent-list" class="tracks"></div>
-        </section>
-
       </section>
     </div>
 
 
   </main>
-
-  <!-- Settings -->
-  <section id="settings-modal" class="modal hidden">
-    <div class="settings-card glass">
-
-      <div class="settings-header">
-        <div>
-          <p class="section-label">STATION CONFIGURATION</p>
-          <h2>Personalization</h2>
-        </div>
-        <button id="close-settings" class="icon-btn">✕</button>
-      </div>
-
-      <label>
-        Interface theme
-        <select id="theme-select">
-          <option value="blue">Cosmic Blue</option>
-          <option value="purple">Nebula Purple</option>
-          <option value="green">Aurora Green</option>
-          <option value="gold">Solar Gold</option>
-        </select>
-      </label>
-
-      <label>
-        Background style
-        <select id="background-select">
-          <option value="space">Deep Space</option>
-          <option value="nebula">Nebula Cloud</option>
-          <option value="minimal">Minimal Night</option>
-        </select>
-      </label>
-
-      <label class="setting-row">
-        Star animation
-        <input id="stars-toggle" type="checkbox" checked>
-      </label>
-
-      <label class="setting-row">
-        Nebula glow
-        <input id="glow-toggle" type="checkbox" checked>
-      </label>
-
-      <label>
-        Star density
-        <input id="star-density" type="range"
-          min="50" max="350" step="25" value="180">
-      </label>
-
-      <label>
-        Animation speed
-        <input id="animation-speed" type="range"
-          min="0.2" max="3" step="0.1" value="1">
-      </label>
-
-      <label class="setting-row">
-        Ambient sound
-        <input id="ambient-toggle" type="checkbox">
-      </label>
-
-      <label class="setting-row">
-        Remember station unlock
-        <input id="remember-toggle" type="checkbox">
-      </label>
-
-      <label class="setting-row">
-        Reduce motion
-        <input id="motion-toggle" type="checkbox">
-      </label>
-
-      <div class="settings-actions">
-        <button id="reset-settings" class="quiet-button">
-          Reset defaults
-        </button>
-        <button id="save-settings" class="primary-btn">
-          Save settings
-        </button>
-      </div>
-
-      <p class="muted settings-note">
-        Your preferences are stored locally in this browser.
-      </p>
-    </div>
-  </section>
-
   <!-- Audio element -->
   <audio id="audio-player"></audio>
 
