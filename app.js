@@ -268,25 +268,91 @@
     event.target.value = "";
   });
 
+  /* SUPABASE MUSIC LIBRARY */
+  // Paste your Supabase Project URL and publishable/anon key here.
+  // Never use a secret or service_role key in this public website.
+  const SUPABASE_URL = "https://ywsliucnoopdogbspxzq.supabase.co";
+  const SUPABASE_PUBLIC_KEY = "sb_publishable_3TuiyX9RBKvszENg2IxzAA_zxlR_9Fd";
+
+  function storagePublicUrl(bucket, path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${encodedPath}`;
+  }
+
+  function parseLyrics(value) {
+    if (!value) return [];
+    if (Array.isArray(value)) return value;
+    const text = String(value).trim();
+    if (!text) return [];
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(line => Array.isArray(line) && line.length >= 2)
+          .map(line => [Number(line[0]) || 0, String(line[1])]);
+      }
+    } catch (_) {
+      // Plain text lyrics are also accepted below.
+    }
+    return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+      .map((line, index) => [index * 4, line]);
+  }
+
+  function mapSupabaseTrack(row) {
+    return {
+      id: row.id,
+      title: row.title || "Untitled signal",
+      artist: row.artist || "Unknown artist",
+      subtitle: row.artist || "",
+      src: storagePublicUrl("audio", row.audio_path),
+      coverUrl: storagePublicUrl("covers", row.cover_path) || "media/goor-hoomaan.jpg",
+      lyrics: parseLyrics(row.lyrics)
+    };
+  }
+
   async function loadLibrary() {
     const container = $("tracks");
     container.innerHTML = '<p class="lyrics-placeholder">Loading music library…</p>';
+
+    if (SUPABASE_PUBLIC_KEY.includes("PASTE_YOUR_")) {
+      container.innerHTML = '<p class="lyrics-placeholder">Add your Supabase public key in app.js to load the music library.</p>';
+      console.warn("ORBITAL: Supabase public key has not been configured.");
+      return;
+    }
+
     try {
-      const response = await fetch("tracks.json", { cache: "no-cache" });
-      if (!response.ok) throw new Error("Library request failed");
-      const library = await response.json();
-      if (!Array.isArray(library)) throw new Error("Invalid library format");
-      tracks = library.filter(track =>
-        track && typeof track.title === "string" &&
-        typeof track.artist === "string" &&
-        typeof track.src === "string" &&
-        typeof track.coverUrl === "string" &&
-        Array.isArray(track.lyrics)
-      );
+      const endpoint = `${SUPABASE_URL}/rest/v1/tracks?select=id,title,artist,lyrics,audio_path,cover_path,duration,track_order,is_published&is_published=eq.true&order=track_order.asc,created_at.asc`;
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+          "apikey": SUPABASE_PUBLIC_KEY,
+          "Authorization": `Bearer ${SUPABASE_PUBLIC_KEY}`
+        },
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        const details = await response.text();
+        throw new Error(`Supabase request failed (${response.status}): ${details}`);
+      }
+
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Unexpected Supabase response.");
+
+      tracks = rows
+        .filter(row => row && row.title && row.artist && row.audio_path)
+        .map(mapSupabaseTrack);
+
       renderTracks();
+
+      if (!tracks.length) {
+        container.innerHTML = '<p class="lyrics-placeholder">No published tracks yet.</p>';
+      }
     } catch (error) {
-      container.innerHTML = '<p class="lyrics-placeholder">Could not load music library. Check tracks.json and try again.</p>';
-      console.error("ORBITAL library error:", error);
+      container.innerHTML = '<p class="lyrics-placeholder">Could not load the online music library. Check the Supabase URL, public key, table policy, and network access.</p>';
+      console.error("ORBITAL Supabase library error:", error);
     }
   }
 
