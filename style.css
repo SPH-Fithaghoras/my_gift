@@ -1241,3 +1241,74 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
   z-index: 1;
   pointer-events: none;
 }
+
+
+/* =================================
+   ORBITAL HEART — LIVING ANIMATION
+================================= */
+
+#orbital-heart {
+  transform-origin: center;
+  transition:
+    filter 0.5s ease,
+    transform 0.5s ease;
+}
+
+/* Soft neon glow while music plays */
+
+#orbital-heart.music-playing {
+  filter:
+    drop-shadow(0 0 4px rgba(255, 60, 120, 0.6))
+    drop-shadow(0 0 10px rgba(255, 40, 110, 0.3));
+
+  animation: orbital-heartbeat 1.8s ease-in-out infinite;
+}
+
+/* Gentle heartbeat */
+
+@keyframes orbital-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  15% {
+    transform: scale(1.12);
+  }
+
+  30% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.06);
+  }
+
+  60% {
+    transform: scale(1);
+  }
+}
+
+/* Smooth filling */
+
+#orbital-heart .heart-fill {
+  transition: clip-path 1.2s ease-in-out;
+}
+
+/* Fully charged heart */
+
+#orbital-heart.heart-complete {
+  filter:
+    drop-shadow(0 0 6px #ff4778)
+    drop-shadow(0 0 16px #ff4778)
+    drop-shadow(0 0 28px rgba(255, 71, 120, 0.7));
+
+  animation: orbital-heartbeat 1.4s ease-in-out infinite;
+}
+
+/* Mobile polish */
+
+@media (max-width: 600px) {
+  #orbital-heart.music-playing {
+    filter: drop-shadow(0 0 6px rgba(255, 60, 120, 0.5));
+  }
+}

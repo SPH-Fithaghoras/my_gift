@@ -468,7 +468,10 @@ if (heart && audio) {
   function updateHeart() {
     const progress = Math.min(totalTime / TARGET_TIME, 1);
     const percent = progress * 100;
-
+    heart.classList.toggle(
+      "heart-complete",
+      progress >= 1
+    );
     heart.style.setProperty(
       "--heart-progress",
       percent + "%"
@@ -496,13 +499,14 @@ if (heart && audio) {
 
   function startCounting() {
     if (lastStart !== null) return;
-
+    heart.classList.add("music-playing");
     lastStart = Date.now();
 
     timer = setInterval(saveTime, 1000);
   }
 
   function stopCounting() {
+    heart.classList.remove("music-playing");
     if (lastStart !== null) {
       totalTime += Date.now() - lastStart;
       lastStart = null;
