@@ -1,82 +1,7 @@
 
-/* =================================
-   ORBITAL HEART PROGRESS
-================================= */
-
-const heart = $("orbital-heart");
-
-if (heart && audio) {
-  const STORAGE_KEY = "orbital-heart-time";
-  const TARGET_TIME = 200 * 60 * 60 * 1000;
-
-  let totalTime = Number(localStorage.getItem(STORAGE_KEY)) || 0;
-  let lastStart = null;
-  let timer = null;
-
-  function updateHeart() {
-    const progress = Math.min(totalTime / TARGET_TIME, 1);
-    const percent = progress * 100;
-
-    heart.style.setProperty(
-      "--heart-progress",
-      percent + "%"
-    );
-
-    heart.title =
-      `ORBITAL ❤️ ${percent.toFixed(2)}%`;
-  }
-
-  function saveTime() {
-    if (lastStart !== null) {
-      totalTime += Date.now() - lastStart;
-      lastStart = Date.now();
-
-      totalTime = Math.min(totalTime, TARGET_TIME);
-
-      localStorage.setItem(
-        STORAGE_KEY,
-        totalTime.toString()
-      );
-
-      updateHeart();
-    }
-  }
-
-  function startCounting() {
-    if (lastStart !== null) return;
-
-    lastStart = Date.now();
-
-    timer = setInterval(saveTime, 1000);
-  }
-
-  function stopCounting() {
-    if (lastStart !== null) {
-      totalTime += Date.now() - lastStart;
-      lastStart = null;
-    }
-
-    clearInterval(timer);
-    timer = null;
-
-    totalTime = Math.min(totalTime, TARGET_TIME);
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      totalTime.toString()
-    );
-
-    updateHeart();
-  }
-
-  audio.addEventListener("playing", startCounting);
-  audio.addEventListener("pause", stopCounting);
-  audio.addEventListener("ended", stopCounting);
-
-  window.addEventListener("pagehide", stopCounting);
-
-  updateHeart();
-}
+/* =========================================
+   ORBITAL — APPLICATION ENGINE
+========================================= */
 
 (() => {
   "use strict";
@@ -524,5 +449,85 @@ initializeUser();
   }
 
   loadLibrary();
+
+
+  /* =================================
+   ORBITAL HEART PROGRESS
+================================= */
+
+const heart = $("orbital-heart");
+
+if (heart && audio) {
+  const STORAGE_KEY = "orbital-heart-time";
+  const TARGET_TIME = 200 * 60 * 60 * 1000;
+
+  let totalTime = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+  let lastStart = null;
+  let timer = null;
+
+  function updateHeart() {
+    const progress = Math.min(totalTime / TARGET_TIME, 1);
+    const percent = progress * 100;
+
+    heart.style.setProperty(
+      "--heart-progress",
+      percent + "%"
+    );
+
+    heart.title =
+      `ORBITAL ❤️ ${percent.toFixed(2)}%`;
+  }
+
+  function saveTime() {
+    if (lastStart !== null) {
+      totalTime += Date.now() - lastStart;
+      lastStart = Date.now();
+
+      totalTime = Math.min(totalTime, TARGET_TIME);
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        totalTime.toString()
+      );
+
+      updateHeart();
+    }
+  }
+
+  function startCounting() {
+    if (lastStart !== null) return;
+
+    lastStart = Date.now();
+
+    timer = setInterval(saveTime, 1000);
+  }
+
+  function stopCounting() {
+    if (lastStart !== null) {
+      totalTime += Date.now() - lastStart;
+      lastStart = null;
+    }
+
+    clearInterval(timer);
+    timer = null;
+
+    totalTime = Math.min(totalTime, TARGET_TIME);
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      totalTime.toString()
+    );
+
+    updateHeart();
+  }
+
+  audio.addEventListener("playing", startCounting);
+  audio.addEventListener("pause", stopCounting);
+  audio.addEventListener("ended", stopCounting);
+
+  window.addEventListener("pagehide", stopCounting);
+
+  updateHeart();
+}
 
 })();
