@@ -12,7 +12,7 @@
 
   /* LOGIN */
 
-  const PASSCODE = "orbit-2026";
+  const PASSCODE = "1";
 
   $("gate-form").addEventListener("submit", (event) => {
     event.preventDefault();
