@@ -1448,3 +1448,18 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
     transform: translateX(-50%) scale(0.8);
   }
 }
+
+/* Smooth dropper appearance */
+#orbital-heart .orbital-dropper {
+  transition: opacity 0.5s ease;
+}
+
+/* Smooth drop appearance */
+#orbital-heart .orbital-drip {
+  transition: opacity 0.5s ease;
+}
+
+/* Move heart away from top edge */
+#orbital-heart {
+  top: 35px;
+}
