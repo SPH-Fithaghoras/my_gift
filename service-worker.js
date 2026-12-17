@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "orbital-static-v2";
+const CACHE_NAME = "orbital-static-v3";
 
 const BASE_URL = new URL("./", self.location);
 
