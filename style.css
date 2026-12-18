@@ -1931,3 +1931,14 @@ body {
 .orbit-cluster .orb-track.active:hover .orb-cover { transform: none !important; }
 .orbit-cluster .orb-track:hover:not(.active) { opacity: .76; filter: none !important; }
 .orbit-cluster .orb-track:hover:not(.active) .orb-cover { transform: none !important; }
+
+/* ORBITAL refinement 2: links behind covers, restrained glow, active cover spins. */
+.orbit-links { z-index: 0 !important; }
+.orbit-cluster { position: relative; z-index: 2; }
+.orbit-cluster .orb-track { position: relative; z-index: 2; }
+.orbit-link-line { stroke: rgba(235,235,245,.22) !important; stroke-width: 1.15 !important; filter: none !important; }
+.orbit-link-line.is-lit { stroke: rgba(255,255,255,.62) !important; stroke-width: 1.5 !important; filter: drop-shadow(0 0 2px rgba(255,255,255,.22)) !important; }
+.orbit-cluster .orb-track:hover:not(.active) { filter: drop-shadow(0 0 3px rgba(205,195,255,.22)) !important; opacity: .7 !important; }
+.orbit-cluster .orb-track.active .orb-cover { transform: scale(1.07) !important; border-color: rgba(255,255,255,.95) !important; box-shadow: 0 0 10px rgba(255,255,255,.3), 0 0 18px rgba(205,195,255,.22) !important; }
+.orbit-cluster .orb-track.active .orb-cover img { animation: orbital-active-spin 18s linear infinite; }
+@keyframes orbital-active-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

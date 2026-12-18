@@ -300,7 +300,8 @@ initializeUser();
       line.setAttribute("x2", b.left + b.width / 2 - bounds.left);
       line.setAttribute("y2", b.top + b.height / 2 - bounds.top);
       line.classList.add("orbit-link-line");
-      if (orbit.classList.contains("is-engaged") || orbits[index + 1].classList.contains("is-engaged")) line.classList.add("is-lit");
+      const activeOrbitIndex = currentIndex >= 0 ? Math.floor(currentIndex / 7) : -1;
+      if (index < activeOrbitIndex) line.classList.add("is-lit");
       svg.appendChild(line);
     });
   }
