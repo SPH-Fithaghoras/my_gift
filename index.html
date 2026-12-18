@@ -11,6 +11,24 @@
 
 <body>
 
+  <!-- ORBITAL HEART -->
+  <div id="orbital-heart" title="ORBITAL — Music Journey">
+    <svg class="heart-outline" viewBox="0 0 100 100">
+      <path d="M50 88 C40 78 8 55 8 30 C8 12 32 4 50 25 C68 4 92 12 92 30 C92 55 60 78 50 88 Z"/>
+    </svg>
+
+    <svg class="heart-fill" viewBox="0 0 100 100">
+      <path d="M50 88 C40 78 8 55 8 30 C8 12 32 4 50 25 C68 4 92 12 92 30 C92 55 60 78 50 88 Z"/>
+    </svg>
+
+    <div class="orbital-dropper">
+      <div class="dropper-liquid"></div>
+    </div>
+
+    <div class="orbital-drip"></div>
+
+  </div>
+
   <!-- Animated space background -->
   <canvas id="orbital-space"></canvas>
   <div class="nebula nebula-blue"></div>
@@ -79,13 +97,13 @@
     <div class="layout">
       <section class="content" id="home">
 
-        <div class="hero glass planet-banner" aria-label="ORBITAL animated planet">
+       <!-- <div class="hero glass planet-banner" aria-label="ORBITAL animated planet">-->
           <div class="hero-orb" aria-hidden="true">
             <div class="orb-ring"></div>
             <div class="orb-ring ring-two"></div>
             <div class="orb-core"></div>
             <div class="orb-moon"></div>
-          </div>
+          <!--</div>-->
         </div>
 
         <div class="section-heading">
@@ -120,23 +138,7 @@
   <!-- Audio element -->
   <audio id="audio-player"></audio>
 
-  <!-- ORBITAL HEART -->
-<div id="orbital-heart" title="ORBITAL — Music Journey">
-  <svg class="heart-outline" viewBox="0 0 100 100">
-    <path d="M50 88 C40 78 8 55 8 30 C8 12 32 4 50 25 C68 4 92 12 92 30 C92 55 60 78 50 88 Z"/>
-  </svg>
 
-  <svg class="heart-fill" viewBox="0 0 100 100">
-    <path d="M50 88 C40 78 8 55 8 30 C8 12 32 4 50 25 C68 4 92 12 92 30 C92 55 60 78 50 88 Z"/>
-  </svg>
-
-  <div class="orbital-dropper">
-    <div class="dropper-liquid"></div>
-  </div>
-
-  <div class="orbital-drip"></div>
-
-</div>
 
 <script>
   if ("serviceWorker" in navigator) {
@@ -147,7 +149,6 @@
     });
   }
 </script>
-</body>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>

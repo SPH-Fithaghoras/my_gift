@@ -1029,7 +1029,7 @@ body.reduce-motion *::after {
   .top-player .progress-row input { min-width:0; }
   .hero { padding:20px;min-height:170px; }
   .hero h2 { font-size:27px; }
-  .hero-orb { display:none; }
+  .hero-orb { display:block; }
   .hero .muted { font-size:12px; }
   .hero .primary-btn { padding:10px 13px;font-size:12px; }
   .section-heading { margin:25px 0 12px; }
@@ -1187,12 +1187,12 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
 ================================= */
 
 #orbital-heart {
-  position: fixed;
-  top: 56px;
-  right: 20px;
+  position: absolute;
+  top: 133px;
+  right: 30px;
   width: 38px;
   height: 38px;
-  z-index: 9999;
+  z-index: 1;
 
   --heart-progress: 0%;
 
@@ -1639,7 +1639,7 @@ body {
   overflow: visible;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(126, 103, 161, .045), transparent 68%);
-  transition: filter .35s ease;
+  transition: filter 0.35s ease;
 }
 .orbit-cluster.orbit-left { align-self: flex-start; margin-right: auto; }
 .orbit-cluster.orbit-right { align-self: flex-end; margin-left: auto; }
@@ -1785,160 +1785,228 @@ body {
 }
 
 
-/* ORBITAL — compact irregular music clusters and quiet interaction */
+/* ORBITAL — single source of truth for orbit layout and interaction */
 #tracks.tracks {
-  gap: 7px;
-  align-items: center;
-  padding: 14px 4px 26px;
-}
-.orbit-cluster {
   position: relative;
-  width: clamp(205px, 22vw, 250px);
-  height: clamp(205px, 22vw, 250px);
-  flex: 0 0 auto;
-  margin: 0 2px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: clamp(24px, 4vw, 42px) !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  padding: 24px 12px 36px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
 }
-.orbit-cluster .orbit-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
+#tracks.tracks > .orbit-links {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
 }
-.orbit-cluster .orbit-satellite {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  transform: translate(-50%, -50%);
-  z-index: 2;
+#tracks.tracks > .orbit-cluster {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: clamp(220px, 24vw, 270px) !important;
+  height: clamp(220px, 24vw, 270px) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  z-index: 2 !important;
 }
-.track.orb-track {
-  flex: 0 0 auto;
-  width: auto;
-  gap: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  transition: none;
+#tracks.tracks > .orbit-cluster:nth-of-type(odd) { align-self: flex-start !important; }
+#tracks.tracks > .orbit-cluster:nth-of-type(even) { align-self: flex-end !important; }
+#tracks.tracks .orbit-center {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
 }
-.track.orb-track:hover,
-.track.orb-track:focus-visible {
-  transform: translate(-50%, -50%);
-  background: transparent;
+#tracks.tracks .orbit-satellite {
+  position: absolute !important;
+  left: var(--x) !important;
+  top: var(--y) !important;
+  transform: translate(-50%, -50%) !important;
 }
-.orbit-center:hover { transform: translate(-50%, -50%) !important; }
-.orbit-satellite:hover { transform: translate(-50%, -50%) !important; }
-.orb-cover {
-  width: 66px;
-  height: 66px;
-  border: 0;
-  box-shadow: none;
-  transition: box-shadow .2s ease, filter .2s ease;
+#tracks.tracks .orb-track {
+  position: absolute !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  z-index: 2 !important;
+  opacity: .7;
+  transform: translate(-50%, -50%) !important;
 }
-.orbit-center .orb-cover {
-  width: 78px;
-  height: 78px;
+#tracks.tracks .orb-track .orb-cover { opacity: .7; transition: box-shadow .2s ease, filter .2s ease; }
+#tracks.tracks .orb-track.active,
+#tracks.tracks .orb-track.active .orb-cover { opacity: 1 !important; }
+#tracks.tracks .orb-track.active .orb-cover {
+  transform: scale(1.07) !important;
+  border: 2px solid rgba(255,255,255,.96) !important;
+  box-shadow: 0 0 10px rgba(255,255,255,.3), 0 0 18px rgba(205,195,255,.22) !important;
 }
-.orb-track:hover .orb-cover,
-.orb-track.active .orb-cover {
-  transform: none;
-  border: 0;
-  box-shadow: 0 0 16px rgba(110,155,255,.28);
-  filter: brightness(1.04);
+#tracks.tracks .orb-track.active .orb-cover img { animation: orbital-active-spin 18s linear infinite; }
+#tracks.tracks .orb-track:hover:not(.active) { opacity: .74 !important; filter: drop-shadow(0 0 3px rgba(205,195,255,.22)) !important; }
+#tracks.tracks .orb-track:hover:not(.active) .orb-cover { transform: none !important; }
+#tracks.tracks .orb-track .play-symbol,
+#tracks.tracks .orb-track.active .orb-cover::before,
+#tracks.tracks .orb-track.active .orb-cover::after,
+#tracks.tracks > .orbit-cluster::before,
+#tracks.tracks > .orbit-cluster.is-engaged::before { content: none !important; display: none !important; }
+#tracks.tracks .orbit-link-line {
+  stroke: rgba(235,235,245,.22) !important;
+  stroke-width: 1.15 !important;
+  vector-effect: non-scaling-stroke;
+  filter: none !important;
 }
-.orb-cover::after { display:none; }
-.orb-cover.no-cover {
-  display: grid;
-  place-items: center;
-  padding: 9px;
-  background: radial-gradient(circle at 30% 25%, rgba(120,160,255,.3), rgba(8,15,35,.95));
-  color: #e8efff;
-  font-size: 10px;
-  line-height: 1.25;
-  text-align: center;
-  overflow-wrap: anywhere;
+#tracks.tracks .orbit-link-line.is-lit {
+  stroke: rgba(255,255,255,.62) !important;
+  stroke-width: 1.5 !important;
+  filter: drop-shadow(0 0 2px rgba(255,255,255,.22)) !important;
 }
-.orb-track .track-info { display:none !important; }
-.track-lyrics-bubble {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 10px);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: min(230px, 70vw);
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: rgba(5,10,24,.82);
-  border: 1px solid rgba(120,160,255,.12);
-  color: rgba(235,242,255,.85);
-  font-size: 11px;
-  line-height: 1.5;
-  text-align: center;
-  backdrop-filter: blur(12px);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  z-index: 8;
-}
-.track-lyrics-bubble.is-visible {
-  opacity: 1;
-  visibility: visible;
-}
-.track-lyrics-bubble span { display:block; }
-.track-lyrics-bubble .lyric-next { opacity:.5; }
-.orbit-connector {
-  width: 1px;
-  height: 34px;
-  flex: 0 0 1px;
-  background: rgba(130,170,255,.18);
-  box-shadow: none;
-  margin: -4px 0;
-  transition: background .25s ease, box-shadow .25s ease;
-}
-.orbit-connector.is-lit {
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent), 0 0 16px var(--glow);
-}
-.orbit-cluster.is-engaged .orbit-center .orb-cover {
-  box-shadow: 0 0 20px var(--accent);
-}
-.top-player .playing-info { display:none; }
-.top-player .now-playing { justify-content:center; }
-@media (max-width: 700px) {
-  .orbit-cluster { width: 190px; height: 190px; }
-  .orb-cover { width: 55px; height: 55px; }
-  .orbit-center .orb-cover { width: 66px; height: 66px; }
-  .track-lyrics-bubble { max-width: 62vw; font-size: 10px; }
-}
-
-/* ORBITAL refinement: no orbit rings, center-to-center links, soft idle covers. */
-.orbit-cluster::before,
-.orbit-cluster.is-engaged::before { content: none !important; display: none !important; }
-#tracks { position: relative; }
-.orbit-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
-.orbit-link-line { stroke: rgba(235,235,245,.25); stroke-width: 1.25; vector-effect: non-scaling-stroke; transition: stroke .2s ease, stroke-width .2s ease, filter .2s ease; }
-.orbit-link-line.is-lit { stroke: rgba(255,255,255,.92); stroke-width: 2; filter: drop-shadow(0 0 4px rgba(255,255,255,.45)); }
-.orbit-cluster .orb-track { opacity: .7; }
-.orbit-cluster .orb-track .orb-cover { opacity: .7; }
-.orbit-cluster .orb-track.active,
-.orbit-cluster .orb-track.active .orb-cover { opacity: 1 !important; filter: none !important; }
-.orbit-cluster .orb-track.active .orb-cover { border: 2px solid rgba(255,255,255,.98) !important; box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 0 18px rgba(255,255,255,.22) !important; }
-.orbit-cluster .orb-track.active:hover .orb-cover { transform: none !important; }
-.orbit-cluster .orb-track:hover:not(.active) { opacity: .76; filter: none !important; }
-.orbit-cluster .orb-track:hover:not(.active) .orb-cover { transform: none !important; }
-
-/* ORBITAL refinement 2: links behind covers, restrained glow, active cover spins. */
-.orbit-links { z-index: 0 !important; }
-.orbit-cluster { position: relative; z-index: 2; }
-.orbit-cluster .orb-track { position: relative; z-index: 2; }
-.orbit-link-line { stroke: rgba(235,235,245,.22) !important; stroke-width: 1.15 !important; filter: none !important; }
-.orbit-link-line.is-lit { stroke: rgba(255,255,255,.62) !important; stroke-width: 1.5 !important; filter: drop-shadow(0 0 2px rgba(255,255,255,.22)) !important; }
-.orbit-cluster .orb-track:hover:not(.active) { filter: drop-shadow(0 0 3px rgba(205,195,255,.22)) !important; opacity: .7 !important; }
-.orbit-cluster .orb-track.active .orb-cover { transform: scale(1.07) !important; border-color: rgba(255,255,255,.95) !important; box-shadow: 0 0 10px rgba(255,255,255,.3), 0 0 18px rgba(205,195,255,.22) !important; }
-.orbit-cluster .orb-track.active .orb-cover img { animation: orbital-active-spin 18s linear infinite; }
+#tracks.tracks .track-info { display: none !important; }
+#tracks.tracks .track-lyrics-bubble { max-width: min(230px, 70vw); }
 @keyframes orbital-active-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (max-width: 700px) {
+  #tracks.tracks { gap: 18px !important; padding: 14px 8px 26px !important; }
+  #tracks.tracks > .orbit-cluster { width: min(190px, 48vw) !important; height: min(190px, 48vw) !important; }
+  #tracks.tracks > .orbit-cluster:nth-of-type(odd) { align-self: flex-start !important; }
+  #tracks.tracks > .orbit-cluster:nth-of-type(even) { align-self: flex-end !important; }
+  #tracks.tracks .orbit-center .orb-cover { width: 58px; height: 58px; }
+  #tracks.tracks .orbit-satellite .orb-cover { width: 42px; height: 42px; }
+  #tracks.tracks .track-lyrics-bubble { max-width: 62vw; font-size: 10px; }
+}
+@media (max-width: 360px) {
+  #tracks.tracks > .orbit-cluster { width: 174px !important; height: 174px !important; }
+  #tracks.tracks .orbit-center .orb-cover { width: 54px; height: 54px; }
+  #tracks.tracks .orbit-satellite .orb-cover { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { #tracks.tracks .orb-track .orb-cover img { animation: none !important; } }
+
+
+
+/* =========================================
+   ORBITAL — SMOOTH PLAYBACK REPULSION
+========================================= */
+
+#tracks.tracks .orb-track {
+  transform:
+    translate(-50%, -50%)
+    translate(var(--repel-x, 0px), var(--repel-y, 0px)) !important;
+
+  transition:
+    transform 1.2s cubic-bezier(0.45, 0, 0.55, 1) !important;
+
+  will-change: transform;
+}
+
+/* Subtle floating covers */
+
+#tracks.tracks .orb-cover {
+  translate: 0 0;
+  animation: orbital-cover-float 5.2s ease-in-out infinite;
+  animation-delay: calc(var(--float-delay, 0) * -1s);
+}
+
+#tracks.tracks .orb-track:nth-child(2) .orb-cover {
+  --float-delay: .7;
+}
+
+#tracks.tracks .orb-track:nth-child(3) .orb-cover {
+  --float-delay: 1.4;
+}
+
+#tracks.tracks .orb-track:nth-child(4) .orb-cover {
+  --float-delay: 2.1;
+}
+
+#tracks.tracks .orb-track:nth-child(5) .orb-cover {
+  --float-delay: 2.8;
+}
+
+#tracks.tracks .orb-track:nth-child(6) .orb-cover {
+  --float-delay: 3.5;
+}
+
+#tracks.tracks .orb-track:nth-child(7) .orb-cover {
+  --float-delay: 4.2;
+}
+
+@keyframes orbital-cover-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -2.5px;
+  }
+}
+
+/* Restrained center glow */
+
+#tracks.tracks .orbit-center .orb-cover,
+#tracks.tracks .orbit-center .orb-cover img {
+  box-shadow: none !important;
+}
+
+#tracks.tracks .orbit-center.active .orb-cover {
+  box-shadow:
+    0 0 7px rgba(255,255,255,.16),
+    0 0 12px rgba(205,195,255,.12) !important;
+}
+
+/* Active cover rotation */
+
+#tracks.tracks .orbit-center.active .orb-cover img {
+  animation: orbital-active-spin 18s linear infinite;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  #tracks.tracks .orb-cover {
+    animation: none !important;
+    translate: none !important;
+  }
+
+  #tracks.tracks .orb-track {
+    transition: none !important;
+    will-change: auto;
+  }
+}
+
+
+
+/* ORBITAL — MOBILE VIEWPORT WIDTH FIX */
+@media (max-width: 700px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  #tracks.tracks {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    box-sizing: border-box !important;
+  }
+}

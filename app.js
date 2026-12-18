@@ -243,7 +243,7 @@ initializeUser();
 
     const tracksPerOrbit = 7;
     const loosePositions = [
-      [15, 25], [79, 17], [87, 68], [55, 91], [11, 76], [48, 7]
+      [24, 25], [76, 24], [77, 66], [56, 80], [23, 70], [49, 17]
     ];
 
     for (let start = 0; start < tracks.length; start += tracksPerOrbit) {
@@ -272,10 +272,108 @@ initializeUser();
       orbit.addEventListener("focusout", () => requestAnimationFrame(refreshOrbitConnectors));
       container.appendChild(orbit);
 
+      // ORBITAL — smooth playback repulsion
 
+      if (currentIndex >= start && currentIndex < end) {
+        const playing = orbit.querySelector(
+          `.orb-track[data-track-index="${currentIndex}"]`
+        );
+
+        if (!playing) continue;
+
+        const playingX = playing.classList.contains("orbit-center")
+          ? 50
+          : parseFloat(playing.style.getPropertyValue("--x"));
+
+        const playingY = playing.classList.contains("orbit-center")
+          ? 50
+          : parseFloat(playing.style.getPropertyValue("--y"));
+
+        orbit.querySelectorAll(".orb-track").forEach((orb) => {
+          if (orb === playing) return;
+
+          const x = orb.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(orb.style.getPropertyValue("--x"));
+
+          const y = orb.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(orb.style.getPropertyValue("--y"));
+
+          const dx = x - playingX;
+          const dy = y - playingY;
+          const distance = Math.hypot(dx, dy) || 1;
+
+          const repelX = (dx / distance) * 14;
+          const repelY = (dy / distance) * 14;
+
+          orb.classList.add("is-near-playing");
+
+          // Start from the original position
+          orb.style.setProperty("--repel-x", "0px");
+          orb.style.setProperty("--repel-y", "0px");
+
+          // Animate outward on the next frame
+          requestAnimationFrame(() => {
+            orb.style.setProperty("--repel-x", `${repelX}px`);
+            orb.style.setProperty("--repel-y", `${repelY}px`);
+          });
+        });
+      }
     }
-    refreshOrbitConnectors();
+    requestAnimationFrame(refreshOrbitConnectors);
     syncLyrics();
+  }
+
+  /* ORBITAL — update playback without rebuilding tracks */
+
+  function updateOrbitPlayback() {
+    document.querySelectorAll(".orbit-cluster").forEach((orbit) => {
+      const playing = orbit.querySelector(
+        `.orb-track[data-track-index="${currentIndex}"]`
+      );
+
+      orbit.querySelectorAll(".orb-track").forEach((orb) => {
+        const isPlaying = Number(orb.dataset.trackIndex) === currentIndex;
+
+        orb.classList.toggle("active", isPlaying);
+        orb.classList.remove("is-near-playing");
+
+        let repelX = 0;
+        let repelY = 0;
+
+        if (playing && orb !== playing) {
+          const playingX = playing.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(playing.style.getPropertyValue("--x"));
+
+          const playingY = playing.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(playing.style.getPropertyValue("--y"));
+
+          const x = orb.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(orb.style.getPropertyValue("--x"));
+
+          const y = orb.classList.contains("orbit-center")
+            ? 50
+            : parseFloat(orb.style.getPropertyValue("--y"));
+
+          const dx = x - playingX;
+          const dy = y - playingY;
+          const distance = Math.hypot(dx, dy) || 1;
+
+          repelX = (dx / distance) * 14;
+          repelY = (dy / distance) * 14;
+
+          orb.classList.add("is-near-playing");
+        }
+
+        // مستقیم از موقعیت فعلی به موقعیت جدید برود
+        orb.style.setProperty("--repel-x", `${repelX}px`);
+        orb.style.setProperty("--repel-y", `${repelY}px`);
+      });
+    });
   }
 
   function refreshOrbitConnectors() {
@@ -284,9 +382,11 @@ initializeUser();
     const svg = container.querySelector(".orbit-links");
     if (!svg) return;
     const bounds = container.getBoundingClientRect();
-    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
-    svg.setAttribute("width", bounds.width);
-    svg.setAttribute("height", bounds.height);
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", height);
     svg.innerHTML = "";
     orbits.forEach((orbit, index) => {
       const activeInside = !!orbit.querySelector(`.orb-track[data-track-index="${currentIndex}"]`);
@@ -304,6 +404,19 @@ initializeUser();
       if (index < activeOrbitIndex) line.classList.add("is-lit");
       svg.appendChild(line);
     });
+  }
+
+  // Recalculate SVG connector coordinates after responsive reflow / device rotation.
+  let connectorResizeFrame = 0;
+  const scheduleConnectorRefresh = () => {
+    cancelAnimationFrame(connectorResizeFrame);
+    connectorResizeFrame = requestAnimationFrame(refreshOrbitConnectors);
+  };
+  window.addEventListener("resize", scheduleConnectorRefresh, { passive: true });
+  window.addEventListener("orientationchange", scheduleConnectorRefresh, { passive: true });
+  if ("ResizeObserver" in window) {
+    const tracksContainer = $("tracks");
+    new ResizeObserver(scheduleConnectorRefresh).observe(tracksContainer);
   }
 
   function renderLyrics() {
@@ -352,7 +465,9 @@ initializeUser();
     $("current-subtitle").textContent = track.artist;
     $("current-cover").className = "cover image-cover";
     $("current-cover").innerHTML = `<img src="${track.coverUrl}" alt="${track.title} cover">`;
-    renderTracks();
+    updateOrbitPlayback();
+    syncLyrics();
+    refreshOrbitConnectors();
     audio.preload = "none";
     audio.src = track.src;
     audio.load();
