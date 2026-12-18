@@ -205,6 +205,7 @@ initializeUser();
     button.className = `track orb-track${active ? " active" : ""}`;
     button.type = "button";
     button.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
+    button.dataset.trackIndex = String(index);
 
     const cover = document.createElement("span");
     cover.className = "orb-cover";
@@ -220,7 +221,10 @@ initializeUser();
     const artist = document.createElement("small");
     artist.textContent = track.artist;
     info.append(title, artist);
-    button.append(cover, info);
+    const lyricBubble = document.createElement("span");
+    lyricBubble.className = "track-lyrics-bubble";
+    lyricBubble.setAttribute("aria-live", "polite");
+    button.append(cover, info, lyricBubble);
     button.addEventListener("click", () => playTrack(index));
     return button;
   }
@@ -229,36 +233,57 @@ initializeUser();
     const container = $("tracks");
     container.innerHTML = "";
 
-    // Each orbit contains up to seven tracks: one central signal and six satellites.
     const tracksPerOrbit = 7;
+    const loosePositions = [
+      [15, 25], [79, 17], [87, 68], [55, 91], [11, 76], [48, 7]
+    ];
 
     for (let start = 0; start < tracks.length; start += tracksPerOrbit) {
+      const orbitNumber = Math.floor(start / tracksPerOrbit);
       const orbit = document.createElement("section");
-      orbit.className = "orbit-cluster";
-      orbit.setAttribute("aria-label", `Music orbit ${Math.floor(start / tracksPerOrbit) + 1}`);
+      orbit.className = `orbit-cluster ${orbitNumber % 2 === 0 ? "orbit-left" : "orbit-right"}`;
+      orbit.setAttribute("aria-label", `Music orbit ${orbitNumber + 1}`);
 
-      const centerIndex = start;
-      const centerTrack = makeOrb(
-        tracks[centerIndex],
-        centerIndex,
-        centerIndex === currentIndex
-      );
+      const centerTrack = makeOrb(tracks[start], start, start === currentIndex);
       centerTrack.classList.add("orbit-center");
       orbit.appendChild(centerTrack);
 
       const end = Math.min(start + tracksPerOrbit, tracks.length);
-      let satelliteNumber = 0;
-
       for (let index = start + 1; index < end; index++) {
         const satellite = makeOrb(tracks[index], index, index === currentIndex);
         satellite.classList.add("orbit-satellite");
-        satellite.style.setProperty("--satellite-angle", `${-90 + satelliteNumber * (360 / 6)}deg`);
+        const pos = loosePositions[(index - start - 1 + orbitNumber * 2) % loosePositions.length];
+        satellite.style.setProperty("--x", `${pos[0]}%`);
+        satellite.style.setProperty("--y", `${pos[1]}%`);
         orbit.appendChild(satellite);
-        satelliteNumber++;
       }
 
+      orbit.addEventListener("mouseenter", refreshOrbitConnectors);
+      orbit.addEventListener("mouseleave", refreshOrbitConnectors);
+      orbit.addEventListener("focusin", refreshOrbitConnectors);
+      orbit.addEventListener("focusout", () => requestAnimationFrame(refreshOrbitConnectors));
       container.appendChild(orbit);
+
+      if (end < tracks.length) {
+        const connector = document.createElement("div");
+        connector.className = "orbit-connector";
+        connector.setAttribute("aria-hidden", "true");
+        container.appendChild(connector);
+      }
     }
+    refreshOrbitConnectors();
+    syncLyrics();
+  }
+
+  function refreshOrbitConnectors() {
+    const orbits = [...document.querySelectorAll(".orbit-cluster")];
+    const connectors = [...document.querySelectorAll(".orbit-connector")];
+    orbits.forEach((orbit, index) => {
+      const activeInside = !!orbit.querySelector(`.orb-track[data-track-index="${currentIndex}"]`);
+      orbit.classList.toggle("is-engaged", orbit.matches(":hover") || orbit.matches(":focus-within") || activeInside);
+      const lit = (orbits[index]?.classList.contains("is-engaged")) || (orbits[index + 1]?.classList.contains("is-engaged"));
+      if (connectors[index]) connectors[index].classList.toggle("is-lit", !!lit);
+    });
   }
 
   function renderLyrics() {
@@ -266,43 +291,36 @@ initializeUser();
   }
 
   function syncLyrics() {
+    document.querySelectorAll(".track-lyrics-bubble").forEach((bubble) => {
+      bubble.replaceChildren();
+      bubble.classList.remove("is-visible");
+    });
+
     const track = tracks[currentIndex];
-    if (!track) return;
-    let active = -1;
-    for (let i = 0; i < track.lyrics.length; i++) {
-      if (audio.currentTime >= track.lyrics[i][0]) active = i;
-      else break;
-    }
-    const container = $("lyrics-lines");
-    container.innerHTML = "";
-    if (active < 0) {
-      const waiting = document.createElement("p");
-      waiting.className = "lyrics-placeholder";
-      waiting.textContent = "Lyrics will appear with the music…";
-      container.appendChild(waiting);
+    if (!track || !track.lyrics || !track.lyrics.length || audio.paused) {
+      refreshOrbitConnectors();
       return;
     }
-    [active - 1, active, active + 1].forEach((i) => {
-      if (i < 0 || i >= track.lyrics.length) return;
-      const p = document.createElement("p");
-      p.className = `lyric-line${i === active ? " current" : ""}`;
-      p.textContent = track.lyrics[i][1];
-      p.tabIndex = 0;
-      p.setAttribute("role", "button");
-      p.setAttribute("aria-label", `Jump to ${formatTime(track.lyrics[i][0])}`);
-      const seekToLine = () => {
-        audio.currentTime = track.lyrics[i][0];
-        syncLyrics();
-      };
-      p.addEventListener("click", seekToLine);
-      p.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          seekToLine();
-        }
-      });
-      container.appendChild(p);
+
+    const orb = document.querySelector(`.orb-track[data-track-index="${currentIndex}"]`);
+    const bubble = orb?.querySelector(".track-lyrics-bubble");
+    if (!bubble) return;
+
+    let active = track.lyrics.findIndex((line, i) => {
+      const next = track.lyrics[i + 1];
+      return audio.currentTime >= line[0] && (!next || audio.currentTime < next[0]);
     });
+    if (active < 0) active = 0;
+
+    [active, active + 1].forEach((lineIndex, offset) => {
+      if (lineIndex >= track.lyrics.length) return;
+      const line = document.createElement("span");
+      line.className = offset === 0 ? "lyric-current" : "lyric-next";
+      line.textContent = track.lyrics[lineIndex][1];
+      bubble.appendChild(line);
+    });
+    bubble.classList.add("is-visible");
+    refreshOrbitConnectors();
   }
 
   function playTrack(index) {
@@ -314,7 +332,7 @@ initializeUser();
     $("current-subtitle").textContent = track.artist;
     $("current-cover").className = "cover image-cover";
     $("current-cover").innerHTML = `<img src="${track.coverUrl}" alt="${track.title} cover">`;
-    $("lyrics-title").textContent = `${track.title} — ${track.artist}`;
+    renderTracks();
     audio.preload = "none";
     audio.src = track.src;
     audio.load();
@@ -331,8 +349,8 @@ initializeUser();
   $("next-btn").addEventListener("click", () => playTrack((currentIndex + 1) % tracks.length));
   $("prev-btn").addEventListener("click", () => playTrack((currentIndex - 1 + tracks.length) % tracks.length));
 
-  audio.addEventListener("play", () => { $("play-btn").textContent = "Ⅱ"; });
-  audio.addEventListener("pause", () => { $("play-btn").textContent = "▶"; });
+  audio.addEventListener("play", () => { $("play-btn").textContent = "Ⅱ"; syncLyrics(); });
+  audio.addEventListener("pause", () => { $("play-btn").textContent = "▶"; syncLyrics(); });
   audio.addEventListener("ended", () => {
     if (tracks.length > 1) playTrack((currentIndex + 1) % tracks.length);
     else { audio.currentTime = 0; $("progress").value = 0; $("elapsed").textContent = "00:00"; }
