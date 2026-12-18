@@ -1459,3 +1459,129 @@ border:1px solid #b4a1ff22;min-height:235px;box-shadow:0 20px 70px #0004}
   transition: opacity 0.5s ease;
 }
 
+
+
+/* ORBITAL — grouped circular music constellations */
+#tracks.tracks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(24px, 5vw, 54px);
+  padding: 30px 8px 48px;
+  min-height: 0;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(117, 91, 190, .13), transparent 45%),
+    radial-gradient(ellipse at 50% 55%, rgba(76, 64, 130, .07), transparent 65%);
+}
+
+.orbit-cluster {
+  --orbit-radius: clamp(112px, 17vw, 150px);
+  position: relative;
+  width: min(100%, 430px);
+  height: clamp(300px, 72vw, 350px);
+  flex: 0 0 auto;
+  isolation: isolate;
+}
+.orbit-cluster::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--orbit-radius) * 2);
+  height: calc(var(--orbit-radius) * 2);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(177, 157, 255, .14);
+  border-radius: 50%;
+  box-shadow: 0 0 35px rgba(137, 112, 255, .07), inset 0 0 30px rgba(137, 112, 255, .035);
+  pointer-events: none;
+}
+.orbit-cluster::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #b8a2ff;
+  opacity: .3;
+  filter: blur(5px);
+  pointer-events: none;
+}
+.orbit-cluster .orb-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px;
+  color: #ded9f3;
+  background: transparent;
+  border: 0;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.orbit-cluster .orb-track:hover {
+  background: transparent;
+  z-index: 4;
+}
+.orbit-cluster .orbit-center {
+  z-index: 3;
+  width: 132px;
+}
+.orbit-cluster .orbit-center .orb-cover {
+  width: 116px;
+  height: 116px;
+  box-shadow: 0 0 0 8px rgba(177, 157, 255, .07), 0 0 42px rgba(143, 122, 255, .28);
+}
+.orbit-cluster .orbit-center .track-info b { font-size: 12px; }
+.orbit-cluster .orbit-satellite {
+  width: 92px;
+  transform:
+    translate(-50%, -50%)
+    rotate(var(--satellite-angle))
+    translateX(var(--orbit-radius))
+    rotate(calc(-1 * var(--satellite-angle)));
+}
+.orbit-cluster .orbit-satellite .orb-cover {
+  width: 76px;
+  height: 76px;
+}
+.orbit-cluster .orbit-satellite .track-info b {
+  max-width: 104px;
+  font-size: 10px;
+}
+.orbit-cluster .orbit-satellite .track-info small { font-size: 9px; }
+.orbit-cluster .orb-track:hover .orb-cover,
+.orbit-cluster .orb-track.active .orb-cover {
+  transform: scale(1.1);
+}
+.orbit-cluster .orb-track:focus-visible {
+  outline: 2px solid #c6b7ff;
+  outline-offset: 7px;
+  border-radius: 18px;
+}
+@media (max-width: 520px) {
+  .orbit-cluster {
+    --orbit-radius: clamp(105px, 34vw, 132px);
+    width: 100%;
+    height: 292px;
+  }
+  .orbit-cluster .orbit-center { width: 112px; }
+  .orbit-cluster .orbit-center .orb-cover { width: 94px; height: 94px; }
+  .orbit-cluster .orbit-satellite { width: 76px; }
+  .orbit-cluster .orbit-satellite .orb-cover { width: 62px; height: 62px; }
+  .orbit-cluster .orbit-satellite .track-info b { font-size: 9px; }
+  .orbit-cluster .track-info small { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-cluster .orb-track,
+  .orbit-cluster .orb-cover { transition: none !important; }
+}
