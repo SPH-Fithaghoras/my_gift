@@ -228,9 +228,37 @@ initializeUser();
   function renderTracks() {
     const container = $("tracks");
     container.innerHTML = "";
-    tracks.forEach((track, index) => {
-      container.appendChild(makeOrb(track, index, index === currentIndex));
-    });
+
+    // Each orbit contains up to seven tracks: one central signal and six satellites.
+    const tracksPerOrbit = 7;
+
+    for (let start = 0; start < tracks.length; start += tracksPerOrbit) {
+      const orbit = document.createElement("section");
+      orbit.className = "orbit-cluster";
+      orbit.setAttribute("aria-label", `Music orbit ${Math.floor(start / tracksPerOrbit) + 1}`);
+
+      const centerIndex = start;
+      const centerTrack = makeOrb(
+        tracks[centerIndex],
+        centerIndex,
+        centerIndex === currentIndex
+      );
+      centerTrack.classList.add("orbit-center");
+      orbit.appendChild(centerTrack);
+
+      const end = Math.min(start + tracksPerOrbit, tracks.length);
+      let satelliteNumber = 0;
+
+      for (let index = start + 1; index < end; index++) {
+        const satellite = makeOrb(tracks[index], index, index === currentIndex);
+        satellite.classList.add("orbit-satellite");
+        satellite.style.setProperty("--satellite-angle", `${-90 + satelliteNumber * (360 / 6)}deg`);
+        orbit.appendChild(satellite);
+        satelliteNumber++;
+      }
+
+      container.appendChild(orbit);
+    }
   }
 
   function renderLyrics() {
