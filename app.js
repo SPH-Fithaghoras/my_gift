@@ -204,27 +204,31 @@ initializeUser();
     const button = document.createElement("button");
     button.className = `track orb-track${active ? " active" : ""}`;
     button.type = "button";
-    button.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
+    button.setAttribute("aria-label", `Play ${track.title}`);
     button.dataset.trackIndex = String(index);
 
     const cover = document.createElement("span");
     cover.className = "orb-cover";
-    const img = document.createElement("img");
-    img.src = track.coverUrl;
-    img.alt = `${track.title} cover`;
-    cover.appendChild(img);
+    if (track.coverUrl) {
+      const img = document.createElement("img");
+      img.src = track.coverUrl;
+      img.alt = "";
+      img.loading = "lazy";
+      img.onerror = () => {
+        cover.replaceChildren();
+        cover.classList.add("no-cover");
+        cover.textContent = track.title;
+      };
+      cover.appendChild(img);
+    } else {
+      cover.classList.add("no-cover");
+      cover.textContent = track.title;
+    }
 
-    const info = document.createElement("span");
-    info.className = "track-info";
-    const title = document.createElement("b");
-    title.textContent = track.title;
-    const artist = document.createElement("small");
-    artist.textContent = track.artist;
-    info.append(title, artist);
     const lyricBubble = document.createElement("span");
     lyricBubble.className = "track-lyrics-bubble";
     lyricBubble.setAttribute("aria-live", "polite");
-    button.append(cover, info, lyricBubble);
+    button.append(cover, lyricBubble);
     button.addEventListener("click", () => playTrack(index));
     return button;
   }
@@ -445,7 +449,7 @@ initializeUser();
       artist: row.artist || "Unknown artist",
       subtitle: row.artist || "",
       src: storagePublicUrl("audio", row.audio_path),
-      coverUrl: storagePublicUrl("covers", row.cover_path) || "media/goor-hoomaan.jpg",
+      coverUrl: storagePublicUrl("covers", row.cover_path),
       lyrics: parseLyrics(row.lyrics)
     };
   }
