@@ -200,12 +200,62 @@ initializeUser();
 
   let currentIndex = -1;
 
+  // ORBITAL — DRAG & DROP ORDER
+  let draggedTrackIndex = null;
+
+  const TRACK_ORDER_KEY = "orbital-custom-track-order";
+
   function makeOrb(track, index, active = false) {
     const button = document.createElement("button");
     button.className = `track orb-track${active ? " active" : ""}`;
     button.type = "button";
     button.setAttribute("aria-label", `Play ${track.title}`);
     button.dataset.trackIndex = String(index);
+
+
+    /* DRAG & DROP */
+
+    button.draggable = true;
+
+    button.addEventListener("dragstart", (event) => {
+      draggedTrackIndex = Number(button.dataset.trackIndex);
+
+      button.classList.add("is-dragging");
+
+      event.dataTransfer.effectAllowed = "move";
+
+      event.dataTransfer.setData(
+        "text/plain",
+        String(draggedTrackIndex)
+      );
+    });
+
+    button.addEventListener("dragover", (event) => {
+      event.preventDefault();
+
+      event.dataTransfer.dropEffect = "move";
+    });
+
+    button.addEventListener("drop", (event) => {
+      event.preventDefault();
+
+      const targetIndex = Number(button.dataset.trackIndex);
+
+      const sourceIndex = draggedTrackIndex;
+
+      if (sourceIndex === null || sourceIndex === targetIndex) {
+        return;
+      }
+
+      moveTrack(sourceIndex, targetIndex);
+    });
+
+    button.addEventListener("dragend", () => {
+      draggedTrackIndex = null;
+
+      button.classList.remove("is-dragging");
+    });
+
 
     const cover = document.createElement("span");
     cover.className = "orb-cover";
@@ -232,6 +282,146 @@ initializeUser();
     button.addEventListener("click", () => playTrack(index));
     return button;
   }
+
+
+/* =========================================
+   ORBITAL — DRAG & DROP TRACK ORDER
+========================================= */
+
+function saveTrackOrder() {
+  const order = tracks.map(track => String(track.id));
+
+  localStorage.setItem(
+    TRACK_ORDER_KEY,
+    JSON.stringify(order)
+  );
+}
+
+function applySavedTrackOrder() {
+  try {
+    const savedOrder = JSON.parse(
+      localStorage.getItem(TRACK_ORDER_KEY) || "[]"
+    );
+
+    if (!Array.isArray(savedOrder) || !savedOrder.length) {
+      return;
+    }
+
+    const orderMap = new Map(
+      savedOrder.map((id, index) => [
+        String(id),
+        index
+      ])
+    );
+
+    tracks.sort((a, b) => {
+      const indexA = orderMap.has(String(a.id))
+        ? orderMap.get(String(a.id))
+        : Infinity;
+
+      const indexB = orderMap.has(String(b.id))
+        ? orderMap.get(String(b.id))
+        : Infinity;
+
+      return indexA - indexB;
+    });
+
+  } catch (error) {
+    console.error("ORBITAL: Could not restore track order.", error);
+  }
+}
+
+  function moveTrack(fromIndex, toIndex) {
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= tracks.length ||
+      toIndex >= tracks.length ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+
+    // Keep the currently playing track
+    const playingTrackId = tracks[currentIndex]?.id;
+
+    // Move track
+    const movedTrack = tracks.splice(fromIndex, 1)[0];
+
+    tracks.splice(toIndex, 0, movedTrack);
+
+    // Restore current playing index
+    if (playingTrackId !== undefined) {
+      currentIndex = tracks.findIndex(
+        track => String(track.id) === String(playingTrackId)
+      );
+    }
+
+    // Save custom order
+    saveTrackOrder();
+
+    // Rebuild visual orbit positions
+    renderTracks();
+
+    // Update playback visuals
+    updateOrbitPlayback();
+
+    /* =========================================
+      ORBITAL — LYRIC SPACE REPULSION
+    ========================================= */
+
+    function repelTracksFromLyrics(playingOrb, bubble) {
+      const orbit = playingOrb.closest(".orbit-cluster");
+      if (!orbit) return;
+
+      const bubbleRect = bubble.getBoundingClientRect();
+
+      const bubbleX = bubbleRect.left + bubbleRect.width / 2;
+      const bubbleY = bubbleRect.top + bubbleRect.height / 2;
+
+      orbit.querySelectorAll(".orb-track").forEach((orb) => {
+        if (orb === playingOrb) return;
+
+        const rect = orb.getBoundingClientRect();
+
+        const orbX = rect.left + rect.width / 2;
+        const orbY = rect.top + rect.height / 2;
+
+        const dx = orbX - bubbleX;
+        const dy = orbY - bubbleY;
+
+        const distance = Math.hypot(dx, dy) || 1;
+
+        const minDistance =
+          Math.max(bubbleRect.width, bubbleRect.height) * 0.55;
+
+        if (distance < minDistance + 50) {
+          const force = Math.min(
+            65,
+            (minDistance + 50 - distance) * 0.7
+          );
+
+          const repelX = (dx / distance) * force;
+          const repelY = (dy / distance) * force;
+
+          orb.style.setProperty("--lyrics-x", `${repelX}px`);
+          orb.style.setProperty("--lyrics-y", `${repelY}px`);
+        } else {
+          orb.style.setProperty("--lyrics-x", "0px");
+          orb.style.setProperty("--lyrics-y", "0px");
+        }
+      });
+    }
+
+
+
+    syncLyrics();
+
+    refreshOrbitConnectors();
+
+    console.log("ORBITAL: Track order saved.");
+  }
+
 
   function renderTracks() {
     const container = $("tracks");
@@ -419,6 +609,70 @@ initializeUser();
     new ResizeObserver(scheduleConnectorRefresh).observe(tracksContainer);
   }
 
+      /* =========================================
+      ORBITAL — LYRIC SPACE REPULSION
+    ========================================= */
+    function clearLyricsRepulsion() {
+      document.querySelectorAll(".orb-track").forEach((orb) => {
+        orb.style.setProperty("--lyrics-x", "0px");
+        orb.style.setProperty("--lyrics-y", "0px");
+      });
+    }
+
+    function repelTracksFromLyrics(playingOrb, bubble) {
+      const orbit = playingOrb.closest(".orbit-cluster");
+      if (!orbit) return;
+
+      const orbitRect = orbit.getBoundingClientRect();
+      const bubbleRect = bubble.getBoundingClientRect();
+
+      if (!bubbleRect.width || !bubbleRect.height) return;
+
+      const bubbleX = bubbleRect.left + bubbleRect.width / 2;
+      const bubbleY = bubbleRect.top + bubbleRect.height / 2;
+
+      const minDistance = Math.max(
+        bubbleRect.width,
+        bubbleRect.height
+      ) * 0.6;
+
+      orbit.querySelectorAll(".orb-track").forEach((orb) => {
+        if (orb === playingOrb) return;
+
+        const x = orb.classList.contains("orbit-center")
+          ? 50
+          : parseFloat(orb.style.getPropertyValue("--x"));
+
+        const y = orb.classList.contains("orbit-center")
+          ? 50
+          : parseFloat(orb.style.getPropertyValue("--y"));
+
+        const orbX = orbitRect.left + orbitRect.width * x / 100;
+        const orbY = orbitRect.top + orbitRect.height * y / 100;
+
+        const dx = orbX - bubbleX;
+        const dy = orbY - bubbleY;
+
+        const distance = Math.hypot(dx, dy) || 1;
+
+        let repelX = 0;
+        let repelY = 0;
+
+        if (distance < minDistance + 60) {
+          const force = Math.min(
+            100,
+            (minDistance + 60 - distance) * 0.85
+          );
+
+          repelX = (dx / distance) * force;
+          repelY = (dy / distance) * force;
+        }
+
+        orb.style.setProperty("--lyrics-x", `${repelX}px`);
+        orb.style.setProperty("--lyrics-y", `${repelY}px`);
+      });
+    } 
+
   function renderLyrics() {
     syncLyrics();
   }
@@ -431,6 +685,7 @@ initializeUser();
 
     const track = tracks[currentIndex];
     if (!track || !track.lyrics || !track.lyrics.length || audio.paused) {
+      clearLyricsRepulsion();
       refreshOrbitConnectors();
       return;
     }
@@ -453,6 +708,13 @@ initializeUser();
       bubble.appendChild(line);
     });
     bubble.classList.add("is-visible");
+
+    requestAnimationFrame(() => {
+      if (bubble.classList.contains("is-visible")) {
+        repelTracksFromLyrics(orb, bubble);
+      }
+    });
+
     refreshOrbitConnectors();
   }
 
@@ -471,8 +733,25 @@ initializeUser();
     audio.preload = "none";
     audio.src = track.src;
     audio.load();
+
+    // ORBITAL — Custom Start Time
+    const START_TIMES = {
+      "103": 96
+    };
+
+    const startTime = START_TIMES[String(track.id)];
+
+    if (startTime !== undefined) {
+      audio.addEventListener("loadedmetadata", function seekToStart() {
+        audio.removeEventListener("loadedmetadata", seekToStart);
+
+        audio.currentTime = startTime;
+      }, { once: true });
+    }
+
     audio.play().catch(() => {
-      $("current-subtitle").textContent = `${track.artist} · Tap play to start`;
+      $("current-subtitle").textContent =
+        `${track.artist} · Tap play to start`;
     });
   }
 
@@ -614,11 +893,17 @@ initializeUser();
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("Unexpected Supabase response.");
 
+            
       tracks = rows
         .filter(row => row && row.title && row.artist && row.audio_path)
         .map(mapSupabaseTrack);
 
+      // Restore custom arrangement
+      applySavedTrackOrder();
+
+      // Render orbital tracks
       renderTracks();
+
 
       if (!tracks.length) {
         container.innerHTML = '<p class="lyrics-placeholder">No published tracks yet.</p>';

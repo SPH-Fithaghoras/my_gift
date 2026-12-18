@@ -2030,3 +2030,38 @@ body {
 
     z-index: -1;
 }
+
+
+/* =========================================
+   ORBITAL — DRAG & DROP VISUAL FEEDBACK
+========================================= */
+
+.orb-track {
+  cursor: grab;
+  -webkit-user-drag: element;
+  user-select: none;
+}
+
+.orb-track:active {
+  cursor: grabbing;
+}
+
+.orb-track.is-dragging {
+  opacity: 0.35;
+  transform: scale(0.9);
+  filter: blur(1px);
+}
+
+
+/* ORBITAL — LYRIC REPULSION MOTION */
+
+#tracks .orb-track {
+  transform:
+    translate(-50%, -50%)
+    translate(var(--repel-x, 0px), var(--repel-y, 0px))
+    translate(var(--lyrics-x, 0px), var(--lyrics-y, 0px))
+    !important;
+
+  transition:
+    transform 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+}
