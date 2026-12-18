@@ -236,6 +236,10 @@ initializeUser();
   function renderTracks() {
     const container = $("tracks");
     container.innerHTML = "";
+    const linkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    linkSvg.classList.add("orbit-links");
+    linkSvg.setAttribute("aria-hidden", "true");
+    container.appendChild(linkSvg);
 
     const tracksPerOrbit = 7;
     const loosePositions = [
@@ -268,25 +272,36 @@ initializeUser();
       orbit.addEventListener("focusout", () => requestAnimationFrame(refreshOrbitConnectors));
       container.appendChild(orbit);
 
-      if (end < tracks.length) {
-        const connector = document.createElement("div");
-        connector.className = "orbit-connector";
-        connector.setAttribute("aria-hidden", "true");
-        container.appendChild(connector);
-      }
+
     }
     refreshOrbitConnectors();
     syncLyrics();
   }
 
   function refreshOrbitConnectors() {
-    const orbits = [...document.querySelectorAll(".orbit-cluster")];
-    const connectors = [...document.querySelectorAll(".orbit-connector")];
+    const container = $("tracks");
+    const orbits = [...container.querySelectorAll(".orbit-cluster")];
+    const svg = container.querySelector(".orbit-links");
+    if (!svg) return;
+    const bounds = container.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${bounds.width} ${bounds.height}`);
+    svg.setAttribute("width", bounds.width);
+    svg.setAttribute("height", bounds.height);
+    svg.innerHTML = "";
     orbits.forEach((orbit, index) => {
       const activeInside = !!orbit.querySelector(`.orb-track[data-track-index="${currentIndex}"]`);
       orbit.classList.toggle("is-engaged", orbit.matches(":hover") || orbit.matches(":focus-within") || activeInside);
-      const lit = (orbits[index]?.classList.contains("is-engaged")) || (orbits[index + 1]?.classList.contains("is-engaged"));
-      if (connectors[index]) connectors[index].classList.toggle("is-lit", !!lit);
+      if (index >= orbits.length - 1) return;
+      const a = orbit.querySelector(".orbit-center").getBoundingClientRect();
+      const b = orbits[index + 1].querySelector(".orbit-center").getBoundingClientRect();
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", a.left + a.width / 2 - bounds.left);
+      line.setAttribute("y1", a.top + a.height / 2 - bounds.top);
+      line.setAttribute("x2", b.left + b.width / 2 - bounds.left);
+      line.setAttribute("y2", b.top + b.height / 2 - bounds.top);
+      line.classList.add("orbit-link-line");
+      if (orbit.classList.contains("is-engaged") || orbits[index + 1].classList.contains("is-engaged")) line.classList.add("is-lit");
+      svg.appendChild(line);
     });
   }
 
