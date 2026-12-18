@@ -17,7 +17,7 @@ const PASSCODE = "1";
 
 const SUPABASE_URL = "https://ywsliucnoopdogbspxzq.supabase.co";
 
-// Put your Supabase publishable / anon key here
+/* Put your Supabase publishable / anon key here*/
 const SUPABASE_PUBLIC_KEY = "sb_publishable_3TuiyX9RBKvszENg2IxzAA_zxlR_9Fd";
 
 const supabaseClient = window.supabase.createClient(
@@ -50,7 +50,7 @@ async function initializeUser() {
       return;
     }
 
-    // No existing session: show the passcode gate
+    /* No existing session: show the passcode gate*/
     $("gate").classList.remove("hidden");
     $("app").classList.add("hidden");
 
@@ -272,7 +272,7 @@ initializeUser();
       orbit.addEventListener("focusout", () => requestAnimationFrame(refreshOrbitConnectors));
       container.appendChild(orbit);
 
-      // ORBITAL — smooth playback repulsion
+      /* ORBITAL — smooth playback repulsion*/
 
       if (currentIndex >= start && currentIndex < end) {
         const playing = orbit.querySelector(
@@ -309,11 +309,11 @@ initializeUser();
 
           orb.classList.add("is-near-playing");
 
-          // Start from the original position
+          /* Start from the original position*/
           orb.style.setProperty("--repel-x", "0px");
           orb.style.setProperty("--repel-y", "0px");
 
-          // Animate outward on the next frame
+          /* Animate outward on the next frame*/
           requestAnimationFrame(() => {
             orb.style.setProperty("--repel-x", `${repelX}px`);
             orb.style.setProperty("--repel-y", `${repelY}px`);
@@ -369,7 +369,7 @@ initializeUser();
           orb.classList.add("is-near-playing");
         }
 
-        // مستقیم از موقعیت فعلی به موقعیت جدید برود
+        /* مستقیم از موقعیت فعلی به موقعیت جدید برود*/
         orb.style.setProperty("--repel-x", `${repelX}px`);
         orb.style.setProperty("--repel-y", `${repelY}px`);
       });
@@ -406,7 +406,7 @@ initializeUser();
     });
   }
 
-  // Recalculate SVG connector coordinates after responsive reflow / device rotation.
+  /* Recalculate SVG connector coordinates after responsive reflow / device rotation.*/
   let connectorResizeFrame = 0;
   const scheduleConnectorRefresh = () => {
     cancelAnimationFrame(connectorResizeFrame);
@@ -530,8 +530,8 @@ initializeUser();
   });
 
   /* SUPABASE MUSIC LIBRARY */
-  // Paste your Supabase Project URL and publishable/anon key here.
-  // Never use a secret or service_role key in this public website.
+  /* Paste your Supabase Project URL and publishable/anon key here.
+  Never use a secret or service_role key in this public website.*/
 
   function storagePublicUrl(bucket, path) {
     if (!path) return "";

@@ -10,7 +10,7 @@ const STATIC_FILES = [
   new URL("app.js", BASE_URL).href
 ];
 
-// INSTALL
+/* INSTALL*/
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -19,7 +19,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// ACTIVATE
+/* ACTIVATE*/
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -36,16 +36,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// FETCH
+/* FETCH*/
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
   if (request.method !== "GET") return;
 
-  // Do not cache Supabase or audio
+  /* Do not cache Supabase or audio*/
     if (url.hostname.includes("supabase.co")) {
-        // Audio caching is handled separately below
+        /* Audio caching is handled separately below*/
         if (!url.pathname.includes("/storage/v1/object/public/audio/")) {
             return;
         }
@@ -54,13 +54,13 @@ self.addEventListener("fetch", (event) => {
 
 
   
-  // SMART AUDIO CACHE
+  /* SMART AUDIO CACHE*/
   const isAudio =
     url.hostname.includes("supabase.co") &&
     url.pathname.includes("/storage/v1/object/public/audio/");
 
   if (isAudio) {
-    // Don't interfere with partial audio requests or seeking
+    /* Don't interfere with partial audio requests or seeking*/
     if (request.headers.has("Range")) {
       return;
     }
@@ -82,7 +82,7 @@ self.addEventListener("fetch", (event) => {
           Number(response.headers.get("content-length") || 0) > 0 &&
           Number(response.headers.get("content-length") || 0) <= 25 * 1024 * 1024
         ) {
-          // Clone immediately before returning the original response
+          /* Clone immediately before returning the original response*/
           const copy = response.clone();
 
           await cache.put(request, copy);
@@ -95,7 +95,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Only cache this website's own files
+  /* Only cache this website's own files */
   if (
     url.origin !== self.location.origin ||
     !url.pathname.startsWith(BASE_URL.pathname)
@@ -103,7 +103,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML pages: network first
+  /* HTML pages: network first*/
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -133,7 +133,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static files: cache first
+  /* Static files: cache first*/
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
